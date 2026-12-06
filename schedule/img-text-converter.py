@@ -6,6 +6,7 @@ from PIL import Image
 import pytesseract
 from pathlib import Path
 import shutil
+import tempfile
 from datetime import datetime
 import logging
 import docx  # Для работы с DOCX файлами
@@ -196,29 +197,40 @@ def recognize_text_from_images():
     return recognized_text
 
 
+_MONTH_PAT = (
+    r"(?:Январ[ья]|Феврал[ья]|Марта?|Апрел[ья]|Ма[йя]|Июн[ья]|Июл[ья]|Августа?"
+    r"|Сентябр[ья]|Октябр[ья]|Ноябр[ья]|Декабр[ья])"
+)
+_WEEKDAY_PAT = r"(?:Понедельник|Вторник|Сред[ау]|Четверг|Пятниц[ау]|Суббот[ау]|Воскресенье)"
+
+
 def process_text(input_text):
     """Обрабатывает распознанный текст согласно заданным правилам"""
+    if not input_text or not input_text.strip():
+        return ""
 
-    # Remove rows that contain "Расписание Богослужений" or "Прихода"
+    # Normalize line endings and non-breaking spaces (common in DOCX)
+    input_text = input_text.replace("\r\n", "\n").replace("\r", "\n").replace("\xa0", " ")
+
+    # Remove header rows starting with "Расписание Богослужений" or "Прихода"
     input_text = re.sub(
-        r"Расписание Богослужений.*?\n|Прихода.*?\n",
+        r"(?im)^[ \t]*(?:Расписание\s+Богослужений|Прихода)[^\n]*(?:\n|$)",
         "",
         input_text,
-        flags=re.IGNORECASE,
     )
 
     # Remove "(" and ")" around weekday names in date rows (e.g. "декабря (суббота)")
     input_text = re.sub(
-        r"(\b[а-яё]+)\s*\(\s*(Понедельник|Вторник|Сред[ау]|Четверг|Пятниц[ау]|Суббот[ау]|Воскресенье)\s*\)",
+        rf"(\b{_MONTH_PAT})\s*\(\s*({_WEEKDAY_PAT})\s*\)",
         r"\1, \2",
         input_text,
         flags=re.IGNORECASE,
     )
 
-    # Replace time format at line start from "hh-mm" to "hh:mm -"
+    # Replace valid time at line start from "hh-mm" to "hh:mm - " (skipping date ranges like "15-17 декабря")
     input_text = re.sub(
-        r"(?m)^\s*([01]?\d|2[0-3])-([0-5]\d)(?!\d)",
-        r"\1:\2 -",
+        rf"(?im)^([ \t]*)([01]?\d|2[0-3])-([0-5]\d)(?!\d)(?![ \t]+{_MONTH_PAT}\b)[ \t]*(?:[-–—][ \t]*)?",
+        r"\1\2:\3 - ",
         input_text,
     )
 
@@ -230,7 +242,9 @@ def process_text(input_text):
     input_text = re.sub(r"[ ]{2,}", " ", input_text)
 
     # Split input text into rows
-    rows = input_text.strip().split("\n")
+    rows = [row.strip() for row in input_text.strip().split("\n") if row.strip()]
+    if not rows:
+        return ""
 
     # Define output text variable
     output_text = ""
@@ -240,7 +254,7 @@ def process_text(input_text):
     for row in rows:
         # Check if row contains month and day name
         if re.search(
-            r"\b(?:Январ[ья]|Феврал[ья]|Марта?|Апрел[ья]|Ма[йя]|Июн[ья]|Июл[ья]|Августа?|Сентябр[ья]|Октябр[ья]|Ноябр[ья]|Декабр[ья])\s*,\s*(?:Понедельник|Вторник|Сред[ау]|Четверг|Пятниц[ау]|Суббот[ау]|Воскресенье)\s*",
+            rf"\b{_MONTH_PAT}\s*,\s*{_WEEKDAY_PAT}\s*",
             row,
             flags=re.IGNORECASE,
         ):
@@ -249,10 +263,10 @@ def process_text(input_text):
         else:
             if prev_was_h3:
                 # After h3, just add a single br
-                output_text += f"<br />{row.strip()}\n"
+                output_text += f"<br />{row}\n"
                 prev_was_h3 = False
             else:
-                output_text += f"<br /><br />{row.strip()}\n"
+                output_text += f"<br /><br />{row}\n"
 
     # Remove spaces after <br /> and <h3> tag
     output_text = re.sub(r"<br />\s*", "<br />", output_text)
@@ -344,16 +358,19 @@ def render_day(day: dict) -> str:
 
 
 def render_period(days: list[dict]) -> str:
-    """Подзаголовок с периодом расписания, например "7 – 15 ноября"."""
+    """Подзаголовок с периодом расписания, например "7 – 15 ноября" или "7 ноября"."""
     first, last = days[0], days[-1]
     if first["month"] == last["month"]:
-        text = f"{first['day']} – {last['day']} {MONTH_NAME_BY_NUMBER[first['month']]}"
+        if first["day"] == last["day"]:
+            text = f"{first['day']} {MONTH_NAME_BY_NUMBER[first['month']]}"
+        else:
+            text = f"{first['day']} – {last['day']} {MONTH_NAME_BY_NUMBER[first['month']]}"
     else:
         text = (
             f"{first['day']} {MONTH_NAME_BY_NUMBER[first['month']]} – "
             f"{last['day']} {MONTH_NAME_BY_NUMBER[last['month']]}"
         )
-    return f'      <p class="schedule-period">{text}</p>'
+    return f'      <p class="schedule-period">{html_escape(text)}</p>'
 
 
 def create_schedule_html(text: str) -> str:
@@ -413,9 +430,8 @@ def update_index_html(schedule_html):
                 f"Маркеры расписания не найдены или найдены несколько раз ({replaced}). index.html не изменён."
             )
 
-        # Записываем обновленное содержимое
-        with open(INDEX_FILE, "w", encoding="utf-8") as file:
-            file.write(new_content)
+        # Записываем обновленное содержимое атомарно
+        _atomic_write_text(INDEX_FILE, new_content)
 
         logging.info("✓ Файл index.html успешно обновлен")
         print(f"✓ Файл index.html успешно обновлен")
@@ -432,9 +448,27 @@ def update_index_html(schedule_html):
         raise
 
 
+def _atomic_write_text(file_path, content):
+    """Атомарно записывает UTF-8 текст через временный файл в той же директории."""
+    path = Path(file_path)
+    fd, tmp_path = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
+            tmp_file.write(content)
+            tmp_file.flush()
+            os.fsync(tmp_file.fileno())
+        os.replace(tmp_path, file_path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
 def update_sitemap_lastmod():
     """Обновляет дату <lastmod> в sitemap.xml на текущую дату."""
-    if not os.path.exists(SITEMAP_FILE):
+    if os.path.islink(SITEMAP_FILE) or not os.path.isfile(SITEMAP_FILE):
         return
     today_iso = datetime.now().strftime("%Y-%m-%d")
     with open(SITEMAP_FILE, "r", encoding="utf-8") as file:
@@ -446,8 +480,7 @@ def update_sitemap_lastmod():
         count=1,
     )
     if count == 1 and updated != xml:
-        with open(SITEMAP_FILE, "w", encoding="utf-8") as file:
-            file.write(updated)
+        _atomic_write_text(SITEMAP_FILE, updated)
         logging.info(f"✓ Обновлена дата в sitemap.xml: {today_iso}")
         print(f"✓ Обновлена дата в sitemap.xml: {today_iso}")
 
