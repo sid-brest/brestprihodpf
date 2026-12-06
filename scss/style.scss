@@ -281,12 +281,32 @@ a {
 }
 
 .probootstrap-section-bg {
+	background-color: #1c1c1c;
 	background-size: cover;
 	background-position: center center;
 	background-repeat: no-repeat;
 	padding: 7em 0;
 	position: relative;
+	overflow: hidden;
 	height: 600px;
+	> .section-bg-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center center;
+		z-index: 0;
+		pointer-events: none;
+	}
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		&[data-parallax] > .section-bg-img {
+			top: -60px;
+			bottom: auto;
+			height: calc(100% + 120px);
+			will-change: transform;
+		}
+	}
 	> .container {
 		position: relative;
 		z-index: 2;
@@ -313,10 +333,8 @@ a {
 			content: "";
 			background: rgba(0, 0, 0, .2);
 			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			bottom: 0;
+			inset: 0;
+			z-index: 1;
 		}
 	}
 }
@@ -614,6 +632,16 @@ html.js .probootstrap-animate {
 			background-size: cover;
 			background-position: center center;
 			background-repeat: no-repeat;
+			> .slide-bg {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				object-position: center center;
+				z-index: 0;
+				pointer-events: none;
+			}
 			> .container {
 				position: relative;
 				z-index: 2;
@@ -662,7 +690,9 @@ html.js .probootstrap-animate {
 		}
 	}
 	.flex-direction-nav button {
-		display: block;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		width: 60px;
 		height: 60px;
 		margin: -30px 0 0;
@@ -676,26 +706,16 @@ html.js .probootstrap-animate {
 		cursor: pointer;
 		transition: opacity 0.3s ease-in-out;
 		background: rgba(0, 0, 0, .75);
+		color: rgba(255, 255, 255, .85);
 		border-radius: 0;
 		&:focus-visible {
 			opacity: 1;
 			outline: 2px solid $heading-on-photo;
 			outline-offset: -3px;
 		}
-	}
-	.flex-direction-nav button:before {
-		@include icomoon;
-		position: absolute;
-		content: "\e929";
-		font-size: 30px;
-		display: inline-block;
-		color: rgba(255, 255, 255, .85);
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
-	}
-	.flex-direction-nav button.flex-next:before {
-		content: "\e92a";
+		svg {
+			display: block;
+		}
 	}
 }
 
@@ -1330,9 +1350,15 @@ html.js .probootstrap-animate {
 	font-size: 13px;
 	color: #8a8d93; // 4.6:1 on #262626
 	.footer-credit a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 		color: #b0b3b8;
 		&:hover {
 			color: $brand-white;
+		}
+		svg {
+			flex: 0 0 auto;
 		}
 	}
 }

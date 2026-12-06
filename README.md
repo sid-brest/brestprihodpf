@@ -10,7 +10,7 @@
 | `index.html` | единственная страница (расписание обновляется скриптом из `schedule/`) |
 | `scss/` | исходники стилей (`_custom-settings.scss`, `_base.scss`, `style.scss`) → `css/style.min.css` |
 | `js/custom.js` | собственный JS без зависимостей → `js/custom.min.js` |
-| `fonts/` | `Miama Nueva` (OFL, self-hosted subset) и `icomoon` (3 глифа) |
+| `fonts/` | `Open Sans` и `Miama Nueva` (OFL, self-hosted WOFF2 subsets) |
 | `schedule/` | локальные скрипты обновления расписания (не деплоятся) |
 | `update.sh` | деплой на сервере: `git pull` + rsync только нужных файлов |
 

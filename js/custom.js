@@ -24,9 +24,28 @@
 		const navList = document.createElement('ul');
 		navList.className = 'flex-direction-nav';
 		navList.innerHTML =
-			'<li><button type="button" class="flex-prev" aria-label="Предыдущий слайд"></button></li>' +
-			'<li><button type="button" class="flex-next" aria-label="Следующий слайд"></button></li>';
+			'<li><button type="button" class="flex-prev" aria-label="Предыдущий слайд">' +
+			'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
+			'</button></li>' +
+			'<li><button type="button" class="flex-next" aria-label="Следующий слайд">' +
+			'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+			'</button></li>';
 		root.appendChild(navList);
+
+		const ensureSlideImage = (slide) => {
+			const name = slide && slide.getAttribute('data-bg');
+			if (!name || slide.querySelector('img.slide-bg')) return;
+			const img = document.createElement('img');
+			img.className = 'slide-bg';
+			img.src = `img/${name}-1400.webp`;
+			img.srcset = `img/${name}-760.webp 760w, img/${name}-1400.webp 1400w, img/${name}.webp 1900w`;
+			img.sizes = '100vw';
+			img.width = 1900;
+			img.height = 1200;
+			img.alt = '';
+			img.decoding = 'async';
+			slide.insertBefore(img, slide.firstChild);
+		};
 
 		const dotsList = document.createElement('ol');
 		dotsList.className = 'flex-control-paging';
@@ -47,6 +66,7 @@
 
 		const goTo = (index) => {
 			current = (index + slides.length) % slides.length;
+			ensureSlideImage(slides[current]);
 			slides.forEach((slide, i) => {
 				const active = i === current;
 				slide.classList.toggle('is-active', active);
@@ -124,6 +144,18 @@
 
 		goTo(0);
 		startAutoplay();
+
+		// Pre-warm remaining slide images well after initial load so autoplay fades smoothly
+		const prewarmSlides = () => {
+			setTimeout(() => {
+				slides.forEach(ensureSlideImage);
+			}, 3500);
+		};
+		if (document.readyState === 'complete') {
+			prewarmSlides();
+		} else {
+			window.addEventListener('load', prewarmSlides, { once: true });
+		}
 	};
 
 	/*----------------------------------------
@@ -232,13 +264,14 @@
 		let ticking = false;
 		const onScrollOrResize = () => {
 			ticking = false;
-			if (navbar) {
-				navbar.classList.toggle('scrolled', window.scrollY > 5);
-			}
+			// Batch all DOM reads before any DOM writes to avoid forced synchronous reflow
+			const scrollY = window.scrollY;
+			const isScrolled = scrollY > 5;
+			let active = null;
 			if (sections.length) {
-				let active = sections[0].getAttribute('data-section');
+				active = sections[0].getAttribute('data-section');
 				const nearBottom =
-					window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+					window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
 				if (nearBottom) {
 					active = sections[sections.length - 1].getAttribute('data-section');
 				} else {
@@ -248,6 +281,11 @@
 						}
 					}
 				}
+			}
+			if (navbar) {
+				navbar.classList.toggle('scrolled', isScrolled);
+			}
+			if (active) {
 				setActiveNav(active);
 			}
 		};
@@ -261,27 +299,37 @@
 
 		window.addEventListener('scroll', scheduleUpdate, { passive: true });
 		window.addEventListener('resize', scheduleUpdate, { passive: true });
-		onScrollOrResize();
+		if (window.location.hash) {
+			window.addEventListener('load', scheduleUpdate, { once: true });
+		}
 	};
 
 	/*----------------------------------------
-		Lightweight desktop parallax (replaces Stellar.js)
+		Lightweight desktop parallax (GPU-composited)
 	----------------------------------------*/
 	const initParallax = () => {
 		if (isTouchDevice() || prefersReducedMotion()) return;
-		const items = Array.from(document.querySelectorAll('.probootstrap-section-bg[data-parallax]'));
+		const items = Array.from(document.querySelectorAll('.probootstrap-section-bg[data-parallax]'))
+			.map((el) => ({ el, img: el.querySelector('.section-bg-img') }))
+			.filter((item) => item.img);
 		if (!items.length) return;
 
 		let ticking = false;
 		const update = () => {
 			ticking = false;
 			const vh = window.innerHeight;
-			for (const el of items) {
+			// Read phase
+			const shifts = items.map(({ el }) => {
 				const rect = el.getBoundingClientRect();
-				if (rect.bottom < 0 || rect.top > vh) continue;
+				if (rect.bottom < 0 || rect.top > vh) return null;
 				const progress = (rect.top + rect.height / 2 - vh / 2) / vh;
-				const shift = Math.round(progress * -60);
-				el.style.backgroundPosition = `50% calc(50% + ${shift}px)`;
+				return Math.round(progress * -50);
+			});
+			// Write phase
+			for (let i = 0; i < items.length; i++) {
+				if (shifts[i] !== null) {
+					items[i].img.style.transform = `translate3d(0, ${shifts[i]}px, 0)`;
+				}
 			}
 		};
 
@@ -294,7 +342,9 @@
 
 		window.addEventListener('scroll', schedule, { passive: true });
 		window.addEventListener('resize', schedule, { passive: true });
-		update();
+		if (window.location.hash) {
+			window.addEventListener('load', schedule, { once: true });
+		}
 	};
 
 	/*----------------------------------------

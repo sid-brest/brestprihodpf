@@ -16,14 +16,14 @@ rsync -a --chmod=D755,F644 \
   --include='/css/' --include='/css/style.min.css' \
   --include='/js/'  --include='/js/custom.min.js' \
   --include='/img/' --include='/img/*.webp' --include='/img/*.jpg' --include='/img/*.png' --include='/img/*.ico' \
-  --include='/fonts/' --include='/fonts/icomoon/' --include='/fonts/icomoon/*.woff2' \
+  --include='/fonts/' --include='/fonts/open-sans/' --include='/fonts/open-sans/*.woff2' --include='/fonts/open-sans/LICENSE.txt' \
   --include='/fonts/miama-nueva/' --include='/fonts/miama-nueva/*.woff2' --include='/fonts/miama-nueva/LICENSE.txt' \
   --exclude='*' \
   "$REPO/" "$WEBROOT/"
 
 # Cleanup of legacy files published by older versions of the site (safe to re-run).
 rm -rf "$WEBROOT/schedule" "$WEBROOT/scss" "$WEBROOT/css/vendor" "$WEBROOT/css/default-skin" "$WEBROOT/js/vendor" \
-       "$WEBROOT/fonts/icomoon demo" "$WEBROOT/gulpfile.js" "$WEBROOT/package.json" "$WEBROOT/README.txt" \
+       "$WEBROOT/fonts/icomoon" "$WEBROOT/fonts/icomoon demo" "$WEBROOT/gulpfile.js" "$WEBROOT/package.json" "$WEBROOT/README.txt" \
        "$WEBROOT/css/vendor.min.css" "$WEBROOT/css/styles-merged.css" "$WEBROOT/css/styles-merged.css.map" "$WEBROOT/css/style.css" \
        "$WEBROOT/js/vendor.min.js" "$WEBROOT/js/scripts.js" "$WEBROOT/js/scripts.min.js" "$WEBROOT/js/custom.js" "$WEBROOT/img/favicon.svg" \
        "$WEBROOT/fonts/icomoon/icomoon.eot" "$WEBROOT/fonts/icomoon/icomoon.svg" "$WEBROOT/fonts/icomoon/icomoon.ttf" "$WEBROOT/fonts/icomoon/icomoon.woff"
