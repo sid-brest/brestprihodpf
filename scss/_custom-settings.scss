@@ -20,7 +20,6 @@
 
 @mixin icomoon() {
 	font-family: 'icomoon';
-	speak: none;
 	font-style: normal;
 	font-weight: normal;
 	font-variant: normal;
@@ -49,7 +48,6 @@ $shadow-on-photo: 0 2px 12px rgba(0,0,0,.55), 0 0 2px rgba(0,0,0,.4);           
 $text-color: #5f636a;           // основной текст: 6.04:1 на белом, 4.75:1 на #E4E4E4
 $brand-black: #000000;
 $brand-white: #ffffff;
-$brand-dropdown: #85C8DD;
 
 $screen-lg: 1200px;
 $screen-md: 992px;

@@ -21,17 +21,22 @@
     />
     <meta property="og:url" content="https://prihodpfbrest.by/" />
     <meta property="og:image" content="https://prihodpfbrest.by/img/hero_bg_1.jpg" />
+    <meta property="og:image:width" content="1900" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:alt" content="Храм в честь Иверской иконы Божией Матери в Бресте" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="img/favicon.ico" type="image/x-icon" />
+    <script>document.documentElement.className += " js";</script>
+    <link rel="icon" href="img/favicon.ico" sizes="32x32 48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="font" href="fonts/miama-nueva/MiamaNueva.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="img/hero_bg_1.webp" />
-    <link rel="stylesheet" href="css/vendor.min.css?v=20261108" />
-    <link rel="stylesheet" href="css/style.min.css?v=20261108" />
+    <link rel="stylesheet" href="css/style.min.css?v=20261206" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -43,7 +48,7 @@
         "image": "https://prihodpfbrest.by/img/hero_bg_1.jpg",
         "address": {
           "@type": "PostalAddress",
-          "streetAddress": "ул. Рокоссовского 1",
+          "streetAddress": "ул. Рокоссовского, 1",
           "addressLocality": "Брест",
           "postalCode": "224002",
           "addressCountry": "BY"
@@ -58,16 +63,15 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#main-content">Перейти к основному содержимому</a>
     <!-- Fixed navbar -->
 
-    <nav class="navbar navbar-default navbar-fixed-top probootstrap-navbar">
+    <nav class="navbar navbar-fixed-top probootstrap-navbar" aria-label="Основная навигация">
       <div class="container">
         <div class="navbar-header">
           <button
             type="button"
             class="navbar-toggle collapsed"
-            data-toggle="collapse"
-            data-target="#navbar-collapse"
             aria-expanded="false"
             aria-controls="navbar-collapse"
           >
@@ -81,7 +85,7 @@
         </div>
 
         <div id="navbar-collapse" class="navbar-collapse collapse">
-          <ul class="nav navbar-nav navbar-right">
+          <ul class="nav navbar-nav">
             <li class="active">
               <a href="#welcome" data-nav-section="welcome">Главная</a>
             </li>
@@ -95,7 +99,7 @@
       </div>
     </nav>
 
-    <main>
+    <main id="main-content">
     <!-- Slider -->
 
     <section class="flexslider" id="welcome" data-section="welcome">
@@ -103,22 +107,23 @@
         <li
           style="background-image: url(img/hero_bg_1.webp)"
           class="overlay"
-          data-stellar-background-ratio="0.5"
         >
           <div class="container">
             <div class="row">
               <div class="col-md-8 col-md-offset-2">
                 <div
-                  class="probootstrap-slider-text text-center probootstrap-animate probootstrap-heading"
+                  class="probootstrap-slider-text text-center probootstrap-heading"
                 >
-                  <p class="sub-heading">
-                    Приход храма святых благоверных
-                  </p>
-                  <h1 class="primary-heading primary-heading-nowrap">
-                    <span class="abbr">кн.</span> Петра и
-                    <span class="abbr">кн.</span> Февронии
+                  <h1 class="heading-group">
+                    <span class="sub-heading">
+                      Приход храма святых благоверных
+                    </span>
+                    <span class="primary-heading primary-heading-nowrap">
+                      <span class="abbr">кн.</span> Петра и
+                      <span class="abbr">кн.</span> Февронии
+                    </span>
+                    <span class="secondary-heading">Муромских</span>
                   </h1>
-                  <p class="secondary-heading">Муромских</p>
                   <p class="sub-heading slider-note">
                     в г. Бресте Брестской епархии Белорусской Православной
                     Церкви<br />(Белорусского Экзархата Московского Патриархата)
@@ -133,7 +138,7 @@
             <div class="row">
               <div class="col-md-8 col-md-offset-2">
                 <div
-                  class="probootstrap-slider-text text-center probootstrap-animate probootstrap-heading"
+                  class="probootstrap-slider-text text-center probootstrap-heading"
                 >
                   <p class="sub-heading">Храм в честь</p>
                   <p class="primary-heading">Иверской иконы</p>
@@ -148,7 +153,7 @@
             <div class="row">
               <div class="col-md-8 col-md-offset-2">
                 <div
-                  class="probootstrap-slider-text text-center probootstrap-animate probootstrap-heading"
+                  class="probootstrap-slider-text text-center probootstrap-heading"
                 >
                   <p class="sub-heading">Храм в честь</p>
                   <p class="primary-heading">Иверской иконы</p>
@@ -168,8 +173,10 @@
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
             <div class="probootstrap-heading dark">
-              <h2 class="primary-heading">Сведения</h2>
-              <p class="secondary-heading">о приходе</p>
+              <h2 class="heading-group">
+                <span class="primary-heading">Сведения</span>
+                <span class="secondary-heading">о приходе</span>
+              </h2>
             </div>
           </div>
         </div>
@@ -246,7 +253,7 @@
     <!-- History -->
 
     <section
-      class="probootstrap-section probootstrap-bg-white"
+      class="probootstrap-section probootstrap-bg-white probootstrap-section-heading"
       id="history"
       data-section="history"
     >
@@ -256,8 +263,10 @@
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
             <div class="probootstrap-heading dark">
-              <h2 class="primary-heading">История</h2>
-              <p class="secondary-heading">прихода</p>
+              <h2 class="heading-group">
+                <span class="primary-heading">История</span>
+                <span class="secondary-heading">прихода</span>
+              </h2>
             </div>
           </div>
         </div>
@@ -287,7 +296,7 @@
                 <img src="img/img_square_1.webp" alt="Богослужение во временном храме-палатке, 2013–2016 годы" width="700" height="700" loading="lazy" decoding="async" />
               </figure>
               <div class="text">
-                <span class="date">2013-2016</span>
+                <span class="date">2013–2016</span>
                 <h3>Службы в палатке</h3>
               </div>
             </div>
@@ -299,7 +308,7 @@
                 <img src="img/img_square_4.webp" alt="Прихожане у временного храма-палатки" width="700" height="700" loading="lazy" decoding="async" />
               </figure>
               <div class="text">
-                <span class="date">2013-2016</span>
+                <span class="date">2013–2016</span>
                 <h3>Службы в палатке</h3>
               </div>
             </div>
@@ -351,7 +360,7 @@
     <section
       class="probootstrap-section-bg overlay"
       style="background-image: url(img/hero_bg_5.webp)"
-      data-stellar-background-ratio="0.5"
+      data-parallax
       id="staff"
       data-section="staff"
     >
@@ -359,8 +368,10 @@
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
             <div class="probootstrap-heading">
-              <h2 class="primary-heading">Духовенство</h2>
-              <p class="secondary-heading">прихода</p>
+              <h2 class="heading-group">
+                <span class="primary-heading">Духовенство</span>
+                <span class="secondary-heading">прихода</span>
+              </h2>
             </div>
           </div>
         </div>
@@ -397,7 +408,7 @@
     <section
       class="probootstrap-section-bg overlay"
       style="background-image: url(img/hero_bg_6.webp)"
-      data-stellar-background-ratio="0.5"
+      data-parallax
       id="schedule"
       data-section="schedule"
     >
@@ -405,8 +416,10 @@
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
             <div class="probootstrap-heading">
-              <h2 class="primary-heading">Расписание</h2>
-              <p class="secondary-heading">Богослужений</p>
+              <h2 class="heading-group">
+                <span class="primary-heading">Расписание</span>
+                <span class="secondary-heading">Богослужений</span>
+              </h2>
             </div>
           </div>
         </div>
@@ -414,6 +427,43 @@
     </section>
     <section class="probootstrap-section probootstrap-bg-white">
       <div class="container">
+        <div class="schedule-wrap">
+          <div class="schedule-actions">
+            <button
+              type="button"
+              class="schedule-action-btn schedule-btn-copy"
+              id="schedule-copy-btn"
+              title="Скопировать расписание"
+              aria-label="Скопировать расписание богослужений"
+            >
+              <svg class="schedule-action-icon schedule-icon-default" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg class="schedule-action-icon schedule-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="schedule-action-btn schedule-btn-share"
+              id="schedule-share-btn"
+              title="Поделиться расписанием"
+              aria-label="Поделиться расписанием богослужений"
+            >
+              <svg class="schedule-action-icon schedule-icon-default" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <svg class="schedule-action-icon schedule-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+            <span class="schedule-copy-toast" id="schedule-share-status" role="status" aria-live="polite"></span>
+          </div>
         <!-- Insert Schedule: start -->
       <p class="schedule-period">5 – 13 декабря</p>
       <div class="row schedule-grid">
@@ -486,6 +536,7 @@
         </div>
       </div>
       <!-- Insert Schedule: end -->
+        </div>
         <!-- <div class="row">
           <div class="col-md-12 col-lg-12 col-sm-12 probootstrap-animate">
             <div class="form-group text-left">
@@ -540,7 +591,7 @@
               <dl class="schedule-info-list">
                 <div class="schedule-info-item">
                   <dt>Богослужебные дни</dt>
-                  <dd><time>7:30</time> – <time>20:00</time></dd>
+                  <dd><time>07:30</time> – <time>20:00</time></dd>
                 </div>
                 <div class="schedule-info-item">
                   <dt>Остальные дни</dt>
@@ -558,7 +609,7 @@
     <section
       class="probootstrap-section-bg overlay"
       style="background-image: url(img/hero_bg_7.webp)"
-      data-stellar-background-ratio="0.5"
+      data-parallax
       id="events"
       data-section="events"
     >
@@ -566,8 +617,10 @@
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
             <div class="probootstrap-heading">
-              <h2 class="primary-heading">События</h2>
-              <p class="secondary-heading">прихода</p>
+              <h2 class="heading-group">
+                <span class="primary-heading">События</span>
+                <span class="secondary-heading">прихода</span>
+              </h2>
             </div>
           </div>
         </div>
@@ -697,7 +750,7 @@
               </figure>
               <div class="text">
                 <span class="date">сентябрь 2022</span>
-                <h3>Паломническая поездка к православным святыням г.Минска</h3>
+                <h3>Паломническая поездка к православным святыням г. Минска</h3>
               </div>
             </div>
           </div>
@@ -709,7 +762,7 @@
               </figure>
               <div class="text">
                 <span class="date">сентябрь 2022</span>
-                <h3>Паломническая поездка к православным святыням г.Минска</h3>
+                <h3>Паломническая поездка к православным святыням г. Минска</h3>
               </div>
             </div>
           </div>
@@ -762,7 +815,7 @@
               </figure>
               <div class="text">
                 <span class="date">октябрь 2022</span>
-                <h3>Утренник посвященный Дню матери</h3>
+                <h3>Утренник, посвящённый Дню матери</h3>
               </div>
             </div>
           </div>
@@ -776,7 +829,7 @@
               </figure>
               <div class="text">
                 <span class="date">январь 2023</span>
-                <h3>Утренник посвященный Рождеству Христову</h3>
+                <h3>Утренник, посвящённый Рождеству Христову</h3>
               </div>
             </div>
           </div>
@@ -807,8 +860,10 @@
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
             <div class="probootstrap-heading dark">
-              <h2 class="primary-heading">Контактные</h2>
-              <p class="secondary-heading">данные</p>
+              <h2 class="heading-group">
+                <span class="primary-heading">Контактные</span>
+                <span class="secondary-heading">данные</span>
+              </h2>
             </div>
           </div>
         </div>
@@ -824,7 +879,7 @@
               <dl class="contact-list">
                 <div>
                   <dt>Адрес</dt>
-                  <dd>Республика Беларусь, 224002, г. Брест, ул. Рокоссовского 1</dd>
+                  <dd>Республика Беларусь, 224002, г. Брест, ул. Рокоссовского, 1</dd>
                 </div>
                 <div>
                   <dt>Телефон</dt>
@@ -858,10 +913,11 @@
               <a href="https://yandex.by/maps/-/CCUZIFdRgB" target="_blank" rel="noopener"
                 ><img
                   src="https://api-maps.yandex.ru/services/constructor/1.0/static/?um=constructor%3A440afd158df730ea43cba85a72264f5ccaacfb04e9ef1adcbbb2f270496f1152&amp;height=350&amp;lang=ru_RU"
-                  alt="Карта: г. Брест, ул. Рокоссовского 1"
+                  alt="Карта: г. Брест, ул. Рокоссовского, 1"
                   width="600"
                   height="350"
                   loading="lazy"
+                  decoding="async"
                 />
               </a>
               <figcaption>Нажмите на карту, чтобы открыть её в Яндекс Картах</figcaption>
@@ -884,7 +940,7 @@
         <div class="footer-bottom">
           <p class="copyright-text">&copy; 2022–2026</p>
           <p class="footer-credit">
-            <a href="https://github.com/sid-brest" rel="noopener"
+            <a href="https://github.com/sid-brest" target="_blank" rel="noopener"
               ><i class="icon-github" aria-hidden="true"></i>&nbsp;Разработка и поддержка</a
             >
           </p>
@@ -892,17 +948,16 @@
       </div>
     </footer>
 
-    <script src="js/vendor.min.js?v=20261108"></script>
-    <script src="js/custom.min.js?v=20261108"></script>
+    <script src="js/custom.min.js?v=20261206" defer></script>
     <!-- <script src="https://app.embed.im/snow.js" defer></script> -->
 
     <!-- Pop-up window -->
 
-    <!-- <div class="modal fade" id="extranews">
+    <!-- <div class="modal" id="extranews" role="dialog" aria-modal="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-body text-center">
-            <button type="button" class="close" data-dismiss="modal">
+            <button type="button" class="close" data-modal-close aria-label="Закрыть">
               &times;
             </button>
 
@@ -915,23 +970,25 @@
             <img
               src="img/spiridon.webp"
               class="rounded news-img"
+              alt="Святитель Спиридон Тримифунтский"
               height="100"
             />
-            <img src="img/gavriil.webp" class="rounded news-img" height="100" />
+            <img
+              src="img/gavriil.webp"
+              class="rounded news-img"
+              alt="Преподобный Гавриил Самтаврийский"
+              height="100"
+            />
             <p class="h4">
               мощи святителя Спиридона Тримифунтского<br />и преподобного
               Гавриила Самтаврийского
             </p>
             <br />Поклониться мощам можно<br />
-            Пн. - Ср. с 9.00-19.00 ч., Чт. - Сб. с 8.00-20.00 ч. и Вс. с
-            8.00-19.00 ч.<br />
+            Пн. – Ср. с 9:00 до 19:00, Чт. – Сб. с 8:00 до 20:00 и Вс. с
+            8:00 до 19:00.<br />
           </div>
           <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-default"
-              data-dismiss="modal"
-            >
+            <button type="button" class="btn btn-primary" data-modal-close>
               Закрыть
             </button>
           </div>
@@ -940,29 +997,23 @@
     </div>
 
     <script>
-      // Check if the user has already seen the extranews today
-      function hasSeenExtranewsToday() {
-        var lastSeen = localStorage.getItem("extranews_last_seen_102026");
-        if (lastSeen) {
-          var today = new Date().toDateString();
-          return lastSeen === today;
-        }
-        return false;
-      }
-
-      // Set the flag indicating the user has seen the extranews today
-      function setExtranewsSeenToday() {
+      (function () {
+        var modal = document.getElementById("extranews");
+        if (!modal) return;
+        var key = "extranews_last_seen_102026";
         var today = new Date().toDateString();
-        localStorage.setItem("extranews_last_seen_102026", today);
-      }
-
-      $(document).ready(function () {
-        // Show the extranews only if the user hasn't seen it today
-        if (!hasSeenExtranewsToday()) {
-          $("#extranews").modal("show");
-          setExtranewsSeenToday();
+        var close = function () { modal.classList.remove("is-open"); };
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal || e.target.hasAttribute("data-modal-close")) close();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") close();
+        });
+        if (localStorage.getItem(key) !== today) {
+          modal.classList.add("is-open");
+          localStorage.setItem(key, today);
         }
-      });
+      })();
     </script> -->
   </body>
 </html>

@@ -1,0 +1,280 @@
+@use 'custom-settings' as *;
+
+// Modern minimal reset
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+}
+
+main,
+section,
+nav,
+article,
+aside,
+figure,
+figcaption,
+footer {
+	display: block;
+}
+
+img {
+	border: 0;
+	vertical-align: middle;
+}
+
+figure {
+	margin: 0;
+}
+
+dd {
+	margin-left: 0;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	margin: 0;
+}
+
+// Accessibility & utilities
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.text-center {
+	text-align: center;
+}
+
+// Responsive 12-column flex grid (Bootstrap 3 compatible widths & breakpoints)
+.container {
+	width: 100%;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 15px;
+	padding-right: 15px;
+	@media screen and (min-width: $screen-sm) {
+		max-width: 750px;
+	}
+	@media screen and (min-width: $screen-md) {
+		max-width: 970px;
+	}
+	@media screen and (min-width: $screen-lg) {
+		max-width: 1170px;
+	}
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: -15px;
+	margin-right: -15px;
+}
+
+[class*="col-"] {
+	position: relative;
+	width: 100%;
+	min-width: 0;
+	padding-left: 15px;
+	padding-right: 15px;
+}
+
+@media screen and (min-width: $screen-sm) {
+	.col-sm-4 {
+		flex: 0 0 33.333333%;
+		max-width: 33.333333%;
+	}
+	.col-sm-6 {
+		flex: 0 0 50%;
+		max-width: 50%;
+	}
+}
+
+@media screen and (min-width: $screen-md) {
+	.col-md-4 {
+		flex: 0 0 33.333333%;
+		max-width: 33.333333%;
+	}
+	.col-md-5 {
+		flex: 0 0 41.666667%;
+		max-width: 41.666667%;
+	}
+	.col-md-6 {
+		flex: 0 0 50%;
+		max-width: 50%;
+	}
+	.col-md-7 {
+		flex: 0 0 58.333333%;
+		max-width: 58.333333%;
+	}
+	.col-md-8 {
+		flex: 0 0 66.666667%;
+		max-width: 66.666667%;
+	}
+	.col-md-12 {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+	.col-md-offset-2 {
+		margin-left: 16.666667%;
+	}
+}
+
+@media screen and (min-width: $screen-lg) {
+	.col-lg-3 {
+		flex: 0 0 25%;
+		max-width: 25%;
+	}
+}
+
+// Fixed navbar layout (standalone, no Bootstrap JS/CSS needed)
+.navbar-fixed-top {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 1030;
+}
+
+.navbar > .container {
+	@media screen and (min-width: $screen-sm) {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+	}
+}
+
+.navbar-header {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-height: 50px;
+	@media screen and (min-width: $screen-sm) {
+		display: none;
+	}
+}
+
+.navbar-toggle {
+	display: inline-flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	width: 44px;
+	height: 44px;
+	padding: 10px;
+	background: transparent;
+	border: 0;
+	cursor: pointer;
+	.icon-bar {
+		display: block;
+		width: 22px;
+		height: 2px;
+		border-radius: 1px;
+		background: #555555;
+	}
+}
+
+.navbar-collapse {
+	@media screen and (max-width: $screen-sm - 1) {
+		display: none;
+		padding-bottom: 12px;
+		border-top: 1px solid rgba(0, 0, 0, .06);
+		&.is-open {
+			display: block;
+		}
+	}
+	@media screen and (min-width: $screen-sm) {
+		display: block;
+	}
+}
+
+.navbar-nav {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	> li > a {
+		display: block;
+		text-decoration: none;
+	}
+	@media screen and (min-width: $screen-sm) {
+		display: flex;
+		align-items: center;
+	}
+}
+
+// Reveal animations (replaces animate.css subset)
+.probootstrap-animated {
+	animation-duration: .8s;
+	animation-fill-mode: both;
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		visibility: hidden;
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+	}
+}
+
+@keyframes fadeInUp {
+	from {
+		opacity: 0;
+		visibility: hidden;
+		transform: translate3d(0, 40px, 0);
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+	}
+}
+
+@keyframes fadeInLeft {
+	from {
+		opacity: 0;
+		visibility: hidden;
+		transform: translate3d(-40px, 0, 0);
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+	}
+}
+
+@keyframes fadeInRight {
+	from {
+		opacity: 0;
+		visibility: hidden;
+		transform: translate3d(40px, 0, 0);
+	}
+	to {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+	}
+}
+
+.fadeIn { animation-name: fadeIn; }
+.fadeInUp { animation-name: fadeInUp; }
+.fadeInLeft { animation-name: fadeInLeft; }
+.fadeInRight { animation-name: fadeInRight; }

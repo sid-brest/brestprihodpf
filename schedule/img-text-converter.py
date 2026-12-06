@@ -1,6 +1,7 @@
 import re
 import os
 import platform
+from html import escape as html_escape
 from PIL import Image
 import pytesseract
 from pathlib import Path
@@ -25,6 +26,7 @@ IMAGES_FOLDER = os.path.join(SCRIPT_DIR, "images")
 TEXT_FOLDER = os.path.join(SCRIPT_DIR, "text")  # Новая папка для текстовых файлов
 OUTPUT_FILE = os.path.join(SCRIPT_DIR, "result.txt")
 INDEX_FILE = os.path.join(PARENT_DIR, "index.html")
+SITEMAP_FILE = os.path.join(PARENT_DIR, "sitemap.xml")
 LOG_DIR = os.path.join(SCRIPT_DIR, "logs")
 
 
@@ -61,15 +63,15 @@ def check_files_in_folders():
     Path(TEXT_FOLDER).mkdir(exist_ok=True)
     
     # Получаем списки файлов
-    image_files = [
-        f for f in os.listdir(IMAGES_FOLDER) 
+    image_files = sorted(
+        f for f in os.listdir(IMAGES_FOLDER)
         if f.lower().endswith((".png", ".jpg", ".jpeg"))
-    ]
-    
-    text_files = [
+    )
+
+    text_files = sorted(
         f for f in os.listdir(TEXT_FOLDER)
         if f.lower().endswith((".txt", ".docx"))
-    ]
+    )
     
     return image_files, text_files
 
@@ -105,10 +107,10 @@ def read_text_from_files():
     extracted_text = ""
     
     # Получаем список текстовых файлов
-    text_files = [
+    text_files = sorted(
         f for f in os.listdir(TEXT_FOLDER)
         if f.lower().endswith((".txt", ".docx"))
-    ]
+    )
     
     if not text_files:
         logging.warning("В папке text нет текстовых файлов.")
@@ -153,11 +155,11 @@ def recognize_text_from_images():
     Path(IMAGES_FOLDER).mkdir(exist_ok=True)
 
     # Получаем список всех файлов изображений в папке
-    image_files = [
+    image_files = sorted(
         f
         for f in os.listdir(IMAGES_FOLDER)
         if f.lower().endswith((".png", ".jpg", ".jpeg"))
-    ]
+    )
 
     if not image_files:
         logging.warning("В папке images нет изображений.")
@@ -198,15 +200,27 @@ def process_text(input_text):
     """Обрабатывает распознанный текст согласно заданным правилам"""
 
     # Remove rows that contain "Расписание Богослужений" or "Прихода"
-    input_text = re.sub(r"Расписание Богослужений.*?\n|Прихода.*?\n", "", input_text)
-
-    # Remove "(" and ")" in rows that contain the day of the week
     input_text = re.sub(
-        r"(\b[а-я]+)\s*\(\s*([а-я]+)\s*\)", r"\1, \2", input_text, flags=re.IGNORECASE
+        r"Расписание Богослужений.*?\n|Прихода.*?\n",
+        "",
+        input_text,
+        flags=re.IGNORECASE,
     )
 
-    # Replace time format from "hh-mm" to "hh:mm"
-    input_text = re.sub(r"(\d{1,2})-(\d{2})(?!\d)", r"\1:\2 -", input_text)
+    # Remove "(" and ")" around weekday names in date rows (e.g. "декабря (суббота)")
+    input_text = re.sub(
+        r"(\b[а-яё]+)\s*\(\s*(Понедельник|Вторник|Сред[ау]|Четверг|Пятниц[ау]|Суббот[ау]|Воскресенье)\s*\)",
+        r"\1, \2",
+        input_text,
+        flags=re.IGNORECASE,
+    )
+
+    # Replace time format at line start from "hh-mm" to "hh:mm -"
+    input_text = re.sub(
+        r"(?m)^\s*([01]?\d|2[0-3])-([0-5]\d)(?!\d)",
+        r"\1:\2 -",
+        input_text,
+    )
 
     # Replace time format from "h:mm" to "hh:mm"
     input_text = re.sub(r"(?<!\d)(\d):(\d{2})(?!\d)", r"0\1:\2", input_text)
@@ -238,14 +252,7 @@ def process_text(input_text):
                 output_text += f"<br />{row.strip()}\n"
                 prev_was_h3 = False
             else:
-                # Add empty line before text if it starts with a time
-                if re.match(r"\d{1,2}:\d{2}", row.strip()):
-                    output_text += f"<br /><br />{row.strip()}\n"
-                # Add empty line before standalone text (without time pattern)
-                elif not re.match(r"\d{1,2}:\d{2}.*", row.strip()):
-                    output_text += f"<br /><br />{row.strip()}\n"
-                else:
-                    output_text += f"<br />{row.strip()}\n"
+                output_text += f"<br /><br />{row.strip()}\n"
 
     # Remove spaces after <br /> and <h3> tag
     output_text = re.sub(r"<br />\s*", "<br />", output_text)
@@ -315,16 +322,20 @@ def render_day(day: dict) -> str:
     rows = []
     for item in day["items"]:
         if "time" in item:
+            time_str = html_escape(item["time"])
+            text_str = html_escape(item["text"])
             rows.append(
-                f'              <li class="schedule-item"><time>{item["time"]}</time><span>{item["text"]}</span></li>'
+                f'              <li class="schedule-item"><time>{time_str}</time><span>{text_str}</span></li>'
             )
         else:
-            rows.append(f'              <li class="schedule-note">{item["note"]}</li>')
+            note_str = html_escape(item["note"])
+            rows.append(f'              <li class="schedule-note">{note_str}</li>')
     rows_html = "\n".join(rows)
     month_name = MONTH_NAME_BY_NUMBER[day["month"]]
+    weekday_str = html_escape(day["weekday"])
     return f"""        <div class="col-lg-3 col-sm-6 schedule-col">
           <article class="schedule-day" data-date="{day['iso']}">
-            <h3 class="schedule-date">{day['day']} {month_name} <span class="schedule-weekday">{day['weekday']}</span></h3>
+            <h3 class="schedule-date">{day['day']} {month_name} <span class="schedule-weekday">{weekday_str}</span></h3>
             <ul class="schedule-list">
 {rows_html}
             </ul>
@@ -409,13 +420,36 @@ def update_index_html(schedule_html):
         logging.info("✓ Файл index.html успешно обновлен")
         print(f"✓ Файл index.html успешно обновлен")
 
+        update_sitemap_lastmod()
+
     except Exception as e:
-        logging.error(f"❌ Ошибка при обновлении index.html: {str(e)}")
+        logging.error(f"❌ Ошибка при обновлении index.html: {str(e)}", exc_info=True)
         print(f"❌ Ошибка при обновлении index.html: {str(e)}")
         if "backup_file" in locals():
             logging.info(f"Восстанавливаем из резервной копии: {backup_file}")
             print(f"Восстанавливаем из резервной копии: {backup_file}")
             shutil.copy2(backup_file, INDEX_FILE)
+        raise
+
+
+def update_sitemap_lastmod():
+    """Обновляет дату <lastmod> в sitemap.xml на текущую дату."""
+    if not os.path.exists(SITEMAP_FILE):
+        return
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    with open(SITEMAP_FILE, "r", encoding="utf-8") as file:
+        xml = file.read()
+    updated, count = re.subn(
+        r"<lastmod>[^<]+</lastmod>",
+        f"<lastmod>{today_iso}</lastmod>",
+        xml,
+        count=1,
+    )
+    if count == 1 and updated != xml:
+        with open(SITEMAP_FILE, "w", encoding="utf-8") as file:
+            file.write(updated)
+        logging.info(f"✓ Обновлена дата в sitemap.xml: {today_iso}")
+        print(f"✓ Обновлена дата в sitemap.xml: {today_iso}")
 
 
 def check_tesseract():
