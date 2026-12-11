@@ -885,12 +885,37 @@
 		return badges.length ? `<div class="media-badges">${badges.join('')}</div>` : '';
 	};
 
+	const isPortraitPath = (src) =>
+		/(?:img_1|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+)?\.webp/i.test(src || '');
+
+	const attachAdaptiveMedia = (scope) => {
+		if (!scope) return;
+		const imgs = scope.querySelectorAll(
+			'.hub-card-media img, .event-card-media img, .event-featured-media img, .gallery-card-media img, .article-card-media img'
+		);
+		imgs.forEach((img) => {
+			const box = img.parentElement;
+			if (!box || box.classList.contains('is-video')) return;
+			const apply = () => {
+				if (img.naturalWidth > 0 && img.naturalHeight > img.naturalWidth * 1.05) {
+					box.classList.add('is-portrait');
+				}
+			};
+			if (img.complete && img.naturalWidth > 0) {
+				apply();
+			} else {
+				img.addEventListener('load', apply, { once: true });
+			}
+		});
+	};
+
 	const renderEventCardHtml = (ev) => {
 		const href = `event.html?id=${encodeURIComponent(ev.id)}`;
 		const thumb = ev.thumb || ev.image;
+		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
 		return (
 			'<article class="event-card">' +
-				`<a class="event-card-media" href="${href}" tabindex="-1">` +
+				`<a class="event-card-media${portraitCls}" href="${href}" tabindex="-1">` +
 					`<img src="${escapeHtml(thumb)}" alt="${escapeHtml(ev.alt || ev.title)}" loading="lazy" decoding="async" />` +
 					renderMediaBadges(ev) +
 				'</a>' +
@@ -971,6 +996,7 @@
 					render();
 				});
 			});
+			attachAdaptiveMedia(root);
 		};
 
 		render();
@@ -1200,10 +1226,12 @@
 									'</button>'
 								);
 							}
+							const photoThumb = item.thumb || item.src;
+							const portraitCls = isPortraitPath(photoThumb) ? ' is-portrait' : '';
 							return (
 								`<button type="button" class="gallery-card" data-gallery-index="${idx}" aria-label="Открыть фото: ${escapeHtml(item.title)}">` +
-									'<div class="gallery-card-media">' +
-										`<img src="${escapeHtml(item.thumb || item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
+									`<div class="gallery-card-media${portraitCls}">` +
+										`<img src="${escapeHtml(photoThumb)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
 										`<span class="photo-zoom-hint" aria-hidden="true">${SVG.zoom}</span>` +
 									'</div>' +
 									'<div class="gallery-card-body">' +
@@ -1254,6 +1282,7 @@
 					MediaModal.open(filtered, idx, btn);
 				});
 			});
+			attachAdaptiveMedia(root);
 		};
 
 		render();
@@ -1264,10 +1293,12 @@
 	----------------------------------------*/
 	const renderArticleCardHtml = (art) => {
 		const href = `article.html?id=${encodeURIComponent(art.id)}`;
+		const thumb = art.coverThumb || art.cover;
+		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
 		return (
 			'<article class="article-card">' +
-				`<a class="article-card-media" href="${href}" tabindex="-1">` +
-					`<img src="${escapeHtml(art.coverThumb || art.cover)}" alt="${escapeHtml(art.coverAlt || art.title)}" loading="lazy" decoding="async" />` +
+				`<a class="article-card-media${portraitCls}" href="${href}" tabindex="-1">` +
+					`<img src="${escapeHtml(thumb)}" alt="${escapeHtml(art.coverAlt || art.title)}" loading="lazy" decoding="async" />` +
 				'</a>' +
 				'<div class="article-card-body">' +
 					'<div class="article-meta">' +
@@ -1314,6 +1345,7 @@
 					render();
 				});
 			});
+			attachAdaptiveMedia(root);
 		};
 
 		render();
@@ -1393,7 +1425,10 @@
 				'</section>'
 			: '';
 
-		const isPortraitCover = /img_1|spiridon|gavriil|luka|efrosinia/.test(art.cover || '');
+		const isPortraitCover = isPortraitPath(art.cover);
+		const sourceHtml = art.source
+			? `<aside class="article-source-box"><strong>Источники:</strong> ${escapeHtml(art.source)}</aside>`
+			: '';
 
 		root.innerHTML =
 			'<article class="detail-card">' +
@@ -1420,13 +1455,15 @@
 					'</button>' +
 					(art.coverCaption ? `<figcaption>${escapeHtml(art.coverCaption)}</figcaption>` : '') +
 				'</figure>' +
-				`<div class="detail-prose">${contentHtml}</div>` +
+				`<div class="detail-prose">${contentHtml}${sourceHtml}</div>` +
 				'<div class="detail-footer-nav">' +
 					`<a class="btn-outline-warm" href="articles.html">${SVG.arrowLeft} Все статьи</a>` +
 					`<a class="btn-outline-warm" href="index.html#schedule">Расписание богослужений ${SVG.arrowRight}</a>` +
 				'</div>' +
 			'</article>' +
 			relatedHtml;
+
+		attachAdaptiveMedia(root);
 
 		root.querySelectorAll('[data-article-photo]').forEach((btn) => {
 			btn.addEventListener('click', () => {
