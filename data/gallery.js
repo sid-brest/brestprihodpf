@@ -28,37 +28,40 @@
  */
 window.PARISH_GALLERY = [
   {
-    id: 'video-svet-utesheniya',
+    id: 'video-hram-obzor-demo',
     type: 'video',
-    album: 'Богослужения',
-    title: 'Свет великого утешения (видеосюжет ТРК «Брест»)',
-    date: 'Демо-пример',
-    youtube: 'https://www.youtube.com/watch?v=288cFerKCmY',
+    album: 'Храм и святыни',
+    title: 'Храм Иверской иконы Божией Матери — видеообзор прихода',
+    date: 'Тестовый ролик',
+    demo: true,
+    youtube: '', // Вставьте ссылку с YouTube-канала прихода (работают и видео «Доступ по ссылке» / Unlisted)
     poster: 'img/hero_bg_1-1400.webp',
-    duration: 'Видео',
-    caption: 'Пример видеоматериала с YouTube: просмотр открывается в модальном окне внутри сайта без перехода на YouTube.'
+    duration: '00:15 · Демо',
+    caption: 'Тестовый ролик-заглушка. Как только видео на YouTube-канале прихода откроют, достаточно вставить ссылку в data/gallery.js — плеер сразу переключится на YouTube.'
   },
   {
-    id: 'video-afanasij-brestskij',
+    id: 'video-prestolnyj-prazdnik-demo',
     type: 'video',
     album: 'Богослужения',
-    title: 'Торжества Брестской епархии: память прмч. Афанасия Брестского',
-    date: 'Демо-пример',
-    youtube: 'https://www.youtube.com/watch?v=1gqa_-gaQEM',
+    title: 'Праздничное богослужение и колокольный звон',
+    date: 'Тестовый ролик',
+    demo: true,
+    youtube: '',
     poster: 'img/hero_bg_5-1400.webp',
-    duration: 'Видео',
-    caption: 'Видеосюжет о духовной жизни Брестской епархии. Замените ссылку в data/gallery.js на видео вашего прихода.'
+    duration: '00:15 · Демо',
+    caption: 'Тестовый ролик-заглушка: демонстрирует работу встроенного видеоплеера в модальном окне без ухода на сторонние сайты.'
   },
   {
-    id: 'video-svet-very',
+    id: 'video-voskresnaya-shkola-demo',
     type: 'video',
     album: 'Приходская жизнь',
-    title: 'Программа «Свет Веры»: духовная беседа (ТРК «Брест»)',
-    date: 'Демо-пример',
-    youtube: 'https://www.youtube.com/watch?v=Hotk0wR6TMQ',
+    title: 'Жизнь прихода и воскресной школы',
+    date: 'Тестовый ролик',
+    demo: true,
+    youtube: '',
     poster: 'img/hero_bg_7-1400.webp',
-    duration: 'Видео',
-    caption: 'Пример духовной беседы с YouTube с воспроизведением внутри сайта.'
+    duration: '00:15 · Демо',
+    caption: 'Тестовый ролик-заглушка для согласования дизайна галереи с заказчиком.'
   },
   {
     id: 'photo-hram-exterior',

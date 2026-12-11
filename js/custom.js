@@ -602,6 +602,14 @@
 		let index = 0;
 		let lastTrigger = null;
 		let touchStartX = null;
+		let demoTimer = null;
+
+		const stopDemoTimer = () => {
+			if (demoTimer) {
+				clearInterval(demoTimer);
+				demoTimer = null;
+			}
+		};
 
 		const ensureModal = () => {
 			if (modal) return;
@@ -674,8 +682,83 @@
 			}, { passive: true });
 		};
 
+		const buildDemoPlayer = (item) => {
+			const DURATION = 15;
+			let elapsed = 0;
+			let playing = true;
+
+			const player = document.createElement('div');
+			player.className = 'demo-video-player is-playing';
+			const poster = item.poster || 'img/hero_bg_1-1400.webp';
+			player.innerHTML =
+				`<img class="demo-video-bg" src="${escapeHtml(poster)}" alt="" />` +
+				'<div class="demo-video-scrim"></div>' +
+				'<span class="demo-video-pill">Тестовый ролик · Демо-режим</span>' +
+				'<div class="demo-video-center">' +
+					'<svg class="demo-video-cross" width="28" height="34" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
+						'<line x1="10" y1="2" x2="10" y2="22"></line>' +
+						'<line x1="6.5" y1="5.5" x2="13.5" y2="5.5"></line>' +
+						'<line x1="4" y1="10" x2="16" y2="10"></line>' +
+						'<line x1="7" y1="16.8" x2="13" y2="18.6"></line>' +
+					'</svg>' +
+					`<p class="demo-video-title">${escapeHtml(item.title || 'Видео прихода')}</p>` +
+					'<p class="demo-video-note">Здесь будет воспроизводиться видео с YouTube-канала прихода — прямо в этом окне, без перехода на сторонние сайты.</p>' +
+				'</div>' +
+				'<div class="demo-video-controls">' +
+					'<button type="button" class="demo-play-btn" aria-label="Пауза">' +
+						'<svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>' +
+						'<svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>' +
+					'</button>' +
+					'<div class="demo-progress-track" role="slider" aria-label="Позиция воспроизведения" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" tabindex="0">' +
+						'<div class="demo-progress-fill"></div>' +
+					'</div>' +
+					'<span class="demo-time">0:00 / 0:15</span>' +
+				'</div>';
+
+			const playBtn = player.querySelector('.demo-play-btn');
+			const track = player.querySelector('.demo-progress-track');
+			const fill = player.querySelector('.demo-progress-fill');
+			const timeEl = player.querySelector('.demo-time');
+
+			const formatSec = (s) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
+			const syncUi = () => {
+				const pct = Math.min(100, (elapsed / DURATION) * 100);
+				fill.style.width = `${pct}%`;
+				track.setAttribute('aria-valuenow', String(Math.floor(elapsed)));
+				timeEl.textContent = `${formatSec(elapsed)} / 0:${DURATION}`;
+				player.classList.toggle('is-playing', playing);
+				playBtn.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+			};
+
+			playBtn.addEventListener('click', () => {
+				playing = !playing;
+				syncUi();
+			});
+
+			track.addEventListener('click', (e) => {
+				const rect = track.getBoundingClientRect();
+				if (rect.width > 0) {
+					const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+					elapsed = ratio * DURATION;
+					syncUi();
+				}
+			});
+
+			syncUi();
+			stopDemoTimer();
+			demoTimer = setInterval(() => {
+				if (!playing) return;
+				elapsed += 0.25;
+				if (elapsed >= DURATION) elapsed = 0;
+				syncUi();
+			}, 250);
+
+			return player;
+		};
+
 		const show = (nextIndex) => {
 			if (!items.length) return;
+			stopDemoTimer();
 			index = (nextIndex + items.length) % items.length;
 			const item = items[index];
 			stage.innerHTML = '';
@@ -702,6 +785,8 @@
 					video.autoplay = true;
 					video.playsInline = true;
 					wrap.appendChild(video);
+				} else {
+					wrap.appendChild(buildDemoPlayer(item));
 				}
 				stage.appendChild(wrap);
 			} else {
@@ -741,6 +826,7 @@
 
 		const close = () => {
 			if (!modal || !modal.classList.contains('is-open')) return;
+			stopDemoTimer();
 			modal.classList.remove('is-open');
 			document.body.classList.remove('modal-open');
 			stage.innerHTML = ''; // stops YouTube/HTML5 playback immediately
@@ -1021,8 +1107,10 @@
 
 		const modalVideos = videos.map((v) => ({
 			type: 'video',
+			demo: Boolean(v.demo),
 			youtube: v.youtube,
 			videoSrc: v.videoSrc,
+			poster: v.poster || ev.image,
 			title: v.title,
 			caption: v.caption || ''
 		}));
