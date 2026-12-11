@@ -940,22 +940,66 @@
 		const events = window.PARISH_EVENTS;
 		if (!root || !Array.isArray(events)) return;
 
-		const years = Array.from(new Set(events.map((e) => e.year))).sort((a, b) => Number(b) - Number(a));
-		let activeYear = 'all';
+		const categories = [
+			'Праздники',
+			'Семья и дети',
+			'Община и служение',
+			'Просвещение и паломничество'
+		].filter((cat) => events.some((e) => e.category === cat));
+		for (const ev of events) {
+			if (ev.category && !categories.includes(ev.category)) {
+				categories.push(ev.category);
+			}
+		}
 
-		const render = () => {
-			const filtered = activeYear === 'all' ? events : events.filter((e) => e.year === activeYear);
-			const showFeatured = activeYear === 'all' && filtered.length > 0;
+		let activeCat = 'all';
+		let searchQuery = '';
+
+		root.innerHTML =
+			'<div class="filter-toolbar">' +
+				'<div class="filter-group" id="events-filter-tabs" role="tablist" aria-label="Рубрики событий"></div>' +
+				'<div class="filter-search">' +
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
+					'<input type="search" id="events-search-input" placeholder="Поиск по событиям..." aria-label="Поиск по событиям" />' +
+				'</div>' +
+			'</div>' +
+			'<div id="events-list-content"></div>';
+
+		const tabsEl = document.getElementById('events-filter-tabs');
+		const searchInput = document.getElementById('events-search-input');
+		const contentEl = document.getElementById('events-list-content');
+
+		const renderTabs = () => {
+			const buttons = [
+				`<button type="button" class="filter-pill${activeCat === 'all' ? ' is-active' : ''}" data-cat="all">Все события</button>`,
+				...categories.map(
+					(cat) =>
+						`<button type="button" class="filter-pill${activeCat === cat ? ' is-active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+				)
+			];
+			tabsEl.innerHTML = buttons.join('');
+			tabsEl.querySelectorAll('[data-cat]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					activeCat = btn.getAttribute('data-cat') || 'all';
+					renderTabs();
+					renderList();
+				});
+			});
+		};
+
+		const renderList = () => {
+			const q = searchQuery.trim().toLowerCase();
+			const filtered = events.filter((e) => {
+				const matchCat = activeCat === 'all' || e.category === activeCat;
+				if (!matchCat) return false;
+				if (!q) return true;
+				const hay = `${e.title} ${e.excerpt} ${e.category || ''} ${e.date || ''}`.toLowerCase();
+				return hay.includes(q);
+			});
+
+			const showFeatured = activeCat === 'all' && !q && filtered.length > 0;
 			const featured = showFeatured ? filtered[0] : null;
 			const gridItems = showFeatured ? filtered.slice(1) : filtered;
-
-			const filterButtons = [
-				`<button type="button" class="filter-pill${activeYear === 'all' ? ' is-active' : ''}" data-year="all">Все годы <span class="pill-count">${events.length}</span></button>`,
-				...years.map((year) => {
-					const count = events.filter((e) => e.year === year).length;
-					return `<button type="button" class="filter-pill${activeYear === year ? ' is-active' : ''}" data-year="${escapeHtml(year)}">${escapeHtml(year)} <span class="pill-count">${count}</span></button>`;
-				})
-			].join('');
 
 			let featuredHtml = '';
 			if (featured) {
@@ -980,26 +1024,32 @@
 
 			const gridHtml = gridItems.length
 				? `<div class="cards-grid">${gridItems.map(renderEventCardHtml).join('')}</div>`
-				: '';
+				: !featured
+					? '<div class="empty-state"><p>По вашему запросу события не найдены.</p><button type="button" class="btn-outline-warm" id="events-reset-btn">Показать все события</button></div>'
+					: '';
 
-			root.innerHTML =
-				'<div class="filter-toolbar">' +
-					`<div class="filter-group" role="tablist" aria-label="Фильтр событий по годам">${filterButtons}</div>` +
-					`<span class="filter-summary">Показано: ${filtered.length}</span>` +
-				'</div>' +
-				featuredHtml +
-				gridHtml;
+			contentEl.innerHTML = featuredHtml + gridHtml;
 
-			root.querySelectorAll('[data-year]').forEach((btn) => {
-				btn.addEventListener('click', () => {
-					activeYear = btn.getAttribute('data-year') || 'all';
-					render();
+			const resetBtn = document.getElementById('events-reset-btn');
+			if (resetBtn) {
+				resetBtn.addEventListener('click', () => {
+					activeCat = 'all';
+					searchQuery = '';
+					searchInput.value = '';
+					renderTabs();
+					renderList();
 				});
-			});
-			attachAdaptiveMedia(root);
+			}
+			attachAdaptiveMedia(contentEl);
 		};
 
-		render();
+		searchInput.addEventListener('input', () => {
+			searchQuery = searchInput.value || '';
+			renderList();
+		});
+
+		renderTabs();
+		renderList();
 	};
 
 	/*----------------------------------------
@@ -1321,34 +1371,74 @@
 
 		const categories = Array.from(new Set(articles.map((a) => a.category).filter(Boolean)));
 		let activeCat = 'all';
+		let searchQuery = '';
 
-		const render = () => {
-			const filtered = activeCat === 'all' ? articles : articles.filter((a) => a.category === activeCat);
-			const buttons = [
-				`<button type="button" class="filter-pill${activeCat === 'all' ? ' is-active' : ''}" data-article-cat="all">Все статьи <span class="pill-count">${articles.length}</span></button>`,
-				...categories.map((cat) => {
-					const count = articles.filter((a) => a.category === cat).length;
-					return `<button type="button" class="filter-pill${activeCat === cat ? ' is-active' : ''}" data-article-cat="${escapeHtml(cat)}">${escapeHtml(cat)} <span class="pill-count">${count}</span></button>`;
-				})
-			].join('');
-
-			root.innerHTML =
-				'<div class="filter-toolbar">' +
-					`<div class="filter-group" role="tablist" aria-label="Рубрики статей">${buttons}</div>` +
-					`<span class="filter-summary">Статей: ${filtered.length}</span>` +
+		root.innerHTML =
+			'<div class="filter-toolbar">' +
+				'<div class="filter-group" id="articles-filter-tabs" role="tablist" aria-label="Рубрики статей"></div>' +
+				'<div class="filter-search">' +
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
+					'<input type="search" id="articles-search-input" placeholder="Поиск по статьям..." aria-label="Поиск по статьям" />' +
 				'</div>' +
-				`<div class="articles-grid">${filtered.map(renderArticleCardHtml).join('')}</div>`;
+			'</div>' +
+			'<div id="articles-list-content"></div>';
 
-			root.querySelectorAll('[data-article-cat]').forEach((btn) => {
+		const tabsEl = document.getElementById('articles-filter-tabs');
+		const searchInput = document.getElementById('articles-search-input');
+		const contentEl = document.getElementById('articles-list-content');
+
+		const renderTabs = () => {
+			const buttons = [
+				`<button type="button" class="filter-pill${activeCat === 'all' ? ' is-active' : ''}" data-article-cat="all">Все статьи</button>`,
+				...categories.map(
+					(cat) =>
+						`<button type="button" class="filter-pill${activeCat === cat ? ' is-active' : ''}" data-article-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+				)
+			];
+			tabsEl.innerHTML = buttons.join('');
+			tabsEl.querySelectorAll('[data-article-cat]').forEach((btn) => {
 				btn.addEventListener('click', () => {
 					activeCat = btn.getAttribute('data-article-cat') || 'all';
-					render();
+					renderTabs();
+					renderList();
 				});
 			});
-			attachAdaptiveMedia(root);
 		};
 
-		render();
+		const renderList = () => {
+			const q = searchQuery.trim().toLowerCase();
+			const filtered = articles.filter((a) => {
+				const matchCat = activeCat === 'all' || a.category === activeCat;
+				if (!matchCat) return false;
+				if (!q) return true;
+				const hay = `${a.title} ${a.excerpt} ${a.category || ''}`.toLowerCase();
+				return hay.includes(q);
+			});
+
+			contentEl.innerHTML = filtered.length
+				? `<div class="articles-grid">${filtered.map(renderArticleCardHtml).join('')}</div>`
+				: '<div class="empty-state"><p>По вашему запросу статьи не найдены.</p><button type="button" class="btn-outline-warm" id="articles-reset-btn">Показать все статьи</button></div>';
+
+			const resetBtn = document.getElementById('articles-reset-btn');
+			if (resetBtn) {
+				resetBtn.addEventListener('click', () => {
+					activeCat = 'all';
+					searchQuery = '';
+					searchInput.value = '';
+					renderTabs();
+					renderList();
+				});
+			}
+			attachAdaptiveMedia(contentEl);
+		};
+
+		searchInput.addEventListener('input', () => {
+			searchQuery = searchInput.value || '';
+			renderList();
+		});
+
+		renderTabs();
+		renderList();
 	};
 
 	/*----------------------------------------
