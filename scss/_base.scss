@@ -153,20 +153,22 @@ button {
 }
 
 .navbar > .container {
-	@media screen and (min-width: $screen-sm) {
+	@media screen and (min-width: $screen-md) {
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
+		justify-content: space-between;
+		gap: 20px;
 	}
 }
 
 .navbar-header {
 	display: flex;
 	align-items: center;
-	justify-content: flex-end;
-	min-height: 50px;
-	@media screen and (min-width: $screen-sm) {
-		display: none;
+	justify-content: space-between;
+	min-height: 58px;
+	@media screen and (min-width: $screen-md) {
+		flex: 0 0 auto;
+		min-height: 0;
 	}
 }
 
@@ -181,6 +183,9 @@ button {
 	background: transparent;
 	border: 0;
 	cursor: pointer;
+	@media screen and (min-width: $screen-md) {
+		display: none;
+	}
 	.icon-bar {
 		display: block;
 		width: 22px;
@@ -191,15 +196,15 @@ button {
 }
 
 .navbar-collapse {
-	@media screen and (max-width: $screen-sm - 1) {
+	@media screen and (max-width: $screen-md - 1) {
 		display: none;
-		padding-bottom: 12px;
+		padding-bottom: 14px;
 		border-top: 1px solid rgba(0, 0, 0, .06);
 		&.is-open {
 			display: block;
 		}
 	}
-	@media screen and (min-width: $screen-sm) {
+	@media screen and (min-width: $screen-md) {
 		display: block;
 	}
 }
@@ -212,7 +217,7 @@ button {
 		display: block;
 		text-decoration: none;
 	}
-	@media screen and (min-width: $screen-sm) {
+	@media screen and (min-width: $screen-md) {
 		display: flex;
 		align-items: center;
 	}

@@ -299,6 +299,9 @@
 
 		window.addEventListener('scroll', scheduleUpdate, { passive: true });
 		window.addEventListener('resize', scheduleUpdate, { passive: true });
+		if (navbar && window.scrollY > 5) {
+			navbar.classList.add('scrolled');
+		}
 		if (window.location.hash) {
 			window.addEventListener('load', scheduleUpdate, { once: true });
 		}
@@ -514,6 +517,843 @@
 		});
 	};
 
+	const escapeHtml = (value) =>
+		String(value == null ? '' : value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+
+	const extractYouTubeId = (input) => {
+		if (!input) return '';
+		const str = String(input).trim();
+		if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+		const match = str.match(
+			/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+		);
+		return match ? match[1] : '';
+	};
+
+	const copyString = async (text) => {
+		if (navigator.clipboard && window.isSecureContext) {
+			try {
+				await navigator.clipboard.writeText(text);
+				return true;
+			} catch {
+				// fallback below
+			}
+		}
+		const textarea = document.createElement('textarea');
+		textarea.value = text;
+		textarea.setAttribute('readonly', '');
+		textarea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+		document.body.appendChild(textarea);
+		textarea.focus();
+		textarea.select();
+		let ok = false;
+		try {
+			ok = document.execCommand('copy');
+		} catch {
+			ok = false;
+		}
+		textarea.remove();
+		return ok;
+	};
+
+	const SVG = {
+		arrowRight:
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
+		arrowLeft:
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>',
+		photo:
+			'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>',
+		video:
+			'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>',
+		playBig:
+			'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>',
+		zoom:
+			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>',
+		close:
+			'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+		prev:
+			'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+		next:
+			'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+		share:
+			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>',
+		check:
+			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+	};
+
+	/*----------------------------------------
+		Universal In-Site Media Lightbox Modal (Photo + YouTube / HTML5 Video)
+	----------------------------------------*/
+	const MediaModal = (() => {
+		let modal = null;
+		let stage = null;
+		let counterEl = null;
+		let titleEl = null;
+		let captionEl = null;
+		let prevBtn = null;
+		let nextBtn = null;
+		let closeBtn = null;
+		let items = [];
+		let index = 0;
+		let lastTrigger = null;
+		let touchStartX = null;
+
+		const ensureModal = () => {
+			if (modal) return;
+			modal = document.createElement('div');
+			modal.className = 'media-modal';
+			modal.setAttribute('role', 'dialog');
+			modal.setAttribute('aria-modal', 'true');
+			modal.setAttribute('aria-label', 'Просмотр медиафайла');
+			modal.innerHTML =
+				'<div class="media-modal-inner">' +
+					'<div class="media-modal-topbar">' +
+						'<span class="media-modal-counter"></span>' +
+						'<button type="button" class="media-modal-close" aria-label="Закрыть">' + SVG.close + '</button>' +
+					'</div>' +
+					'<div class="media-modal-stage">' +
+						'<button type="button" class="media-modal-nav is-prev" aria-label="Предыдущий материал">' + SVG.prev + '</button>' +
+						'<div class="media-modal-content"></div>' +
+						'<button type="button" class="media-modal-nav is-next" aria-label="Следующий материал">' + SVG.next + '</button>' +
+					'</div>' +
+					'<div class="media-modal-caption">' +
+						'<h3 class="media-modal-title"></h3>' +
+						'<p class="media-modal-desc"></p>' +
+					'</div>' +
+				'</div>';
+			document.body.appendChild(modal);
+
+			stage = modal.querySelector('.media-modal-content');
+			stage.style.width = '100%';
+			stage.style.display = 'flex';
+			stage.style.justifyContent = 'center';
+			counterEl = modal.querySelector('.media-modal-counter');
+			titleEl = modal.querySelector('.media-modal-title');
+			captionEl = modal.querySelector('.media-modal-desc');
+			prevBtn = modal.querySelector('.media-modal-nav.is-prev');
+			nextBtn = modal.querySelector('.media-modal-nav.is-next');
+			closeBtn = modal.querySelector('.media-modal-close');
+
+			closeBtn.addEventListener('click', close);
+			prevBtn.addEventListener('click', () => show(index - 1));
+			nextBtn.addEventListener('click', () => show(index + 1));
+
+			modal.addEventListener('click', (e) => {
+				if (e.target === modal || e.target.classList.contains('media-modal-inner')) {
+					close();
+				}
+			});
+
+			document.addEventListener('keydown', (e) => {
+				if (!modal || !modal.classList.contains('is-open')) return;
+				if (e.key === 'Escape') {
+					close();
+				} else if (e.key === 'ArrowLeft' && items.length > 1) {
+					show(index - 1);
+				} else if (e.key === 'ArrowRight' && items.length > 1) {
+					show(index + 1);
+				}
+			});
+
+			modal.addEventListener('touchstart', (e) => {
+				if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+			}, { passive: true });
+
+			modal.addEventListener('touchend', (e) => {
+				if (touchStartX === null || !e.changedTouches.length || items.length <= 1) return;
+				const dx = e.changedTouches[0].clientX - touchStartX;
+				touchStartX = null;
+				if (Math.abs(dx) > 45) {
+					show(dx < 0 ? index + 1 : index - 1);
+				}
+			}, { passive: true });
+		};
+
+		const show = (nextIndex) => {
+			if (!items.length) return;
+			index = (nextIndex + items.length) % items.length;
+			const item = items[index];
+			stage.innerHTML = '';
+
+			if (item.type === 'video') {
+				const wrap = document.createElement('div');
+				wrap.className = 'media-modal-video-wrap';
+				const ytId = extractYouTubeId(item.youtube);
+				if (ytId) {
+					const iframe = document.createElement('iframe');
+					iframe.src =
+						`https://www.youtube-nocookie.com/embed/${ytId}` +
+						'?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3';
+					iframe.title = item.title || 'Видеоплеер';
+					iframe.allow =
+						'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+					iframe.allowFullscreen = true;
+					iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+					wrap.appendChild(iframe);
+				} else if (item.videoSrc) {
+					const video = document.createElement('video');
+					video.src = item.videoSrc;
+					video.controls = true;
+					video.autoplay = true;
+					video.playsInline = true;
+					wrap.appendChild(video);
+				}
+				stage.appendChild(wrap);
+			} else {
+				const img = document.createElement('img');
+				img.className = 'media-modal-photo';
+				img.src = item.src;
+				img.alt = item.alt || item.title || '';
+				img.decoding = 'async';
+				stage.appendChild(img);
+			}
+
+			const hasMultiple = items.length > 1;
+			prevBtn.classList.toggle('is-hidden', !hasMultiple);
+			nextBtn.classList.toggle('is-hidden', !hasMultiple);
+			counterEl.textContent = hasMultiple
+				? `${index + 1} / ${items.length}`
+				: item.type === 'video'
+					? 'Видео'
+					: 'Фото';
+
+			titleEl.textContent = item.title || '';
+			titleEl.style.display = item.title ? '' : 'none';
+			captionEl.textContent = item.caption || '';
+			captionEl.style.display = item.caption ? '' : 'none';
+		};
+
+		const open = (list, startIndex = 0, triggerEl = null) => {
+			if (!list || !list.length) return;
+			ensureModal();
+			items = list;
+			lastTrigger = triggerEl || document.activeElement;
+			document.body.classList.add('modal-open');
+			modal.classList.add('is-open');
+			show(startIndex);
+			closeBtn.focus();
+		};
+
+		const close = () => {
+			if (!modal || !modal.classList.contains('is-open')) return;
+			modal.classList.remove('is-open');
+			document.body.classList.remove('modal-open');
+			stage.innerHTML = ''; // stops YouTube/HTML5 playback immediately
+			if (lastTrigger && typeof lastTrigger.focus === 'function') {
+				lastTrigger.focus();
+			}
+			lastTrigger = null;
+		};
+
+		return { open, close };
+	})();
+
+	/*----------------------------------------
+		Share / Copy current page URL button
+	----------------------------------------*/
+	const bindShareButton = (btn, statusEl, shareTitle) => {
+		if (!btn) return;
+		let resetTimer = null;
+		btn.addEventListener('click', async () => {
+			const url = window.location.href;
+			if (isTouchDevice() && typeof navigator.share === 'function') {
+				try {
+					await navigator.share({ title: shareTitle || document.title, url });
+					return;
+				} catch (err) {
+					if (err && err.name === 'AbortError') return;
+				}
+			}
+			if (await copyString(url)) {
+				btn.classList.add('is-copied');
+				if (statusEl) {
+					statusEl.textContent = 'Ссылка скопирована';
+					statusEl.classList.add('is-visible');
+				}
+				if (resetTimer) clearTimeout(resetTimer);
+				resetTimer = setTimeout(() => {
+					btn.classList.remove('is-copied');
+					if (statusEl) statusEl.classList.remove('is-visible');
+				}, 2200);
+			}
+		});
+	};
+
+	const renderMediaBadges = (ev) => {
+		const badges = [];
+		const photosCount = Array.isArray(ev.photos) ? ev.photos.length : 0;
+		const videosCount = Array.isArray(ev.videos) ? ev.videos.length : 0;
+		if (photosCount > 1) {
+			badges.push(`<span class="media-badge">${SVG.photo}${photosCount} фото</span>`);
+		}
+		if (videosCount > 0) {
+			badges.push(
+				`<span class="media-badge">${SVG.video}${videosCount > 1 ? `${videosCount} видео` : 'Видео'}</span>`
+			);
+		}
+		return badges.length ? `<div class="media-badges">${badges.join('')}</div>` : '';
+	};
+
+	const renderEventCardHtml = (ev) => {
+		const href = `event.html?id=${encodeURIComponent(ev.id)}`;
+		const thumb = ev.thumb || ev.image;
+		return (
+			'<article class="event-card">' +
+				`<a class="event-card-media" href="${href}" tabindex="-1">` +
+					`<img src="${escapeHtml(thumb)}" alt="${escapeHtml(ev.alt || ev.title)}" loading="lazy" decoding="async" />` +
+					renderMediaBadges(ev) +
+				'</a>' +
+				'<div class="event-card-body">' +
+					'<div class="event-meta">' +
+						`<span class="event-date">${escapeHtml(ev.date)}</span>` +
+						(ev.category ? `<span class="event-tag">${escapeHtml(ev.category)}</span>` : '') +
+					'</div>' +
+					`<h3><a href="${href}">${escapeHtml(ev.title)}</a></h3>` +
+					`<p class="event-excerpt">${escapeHtml(ev.excerpt)}</p>` +
+					`<a class="btn-outline-warm" href="${href}">Подробнее ${SVG.arrowRight}</a>` +
+				'</div>' +
+			'</article>'
+		);
+	};
+
+	/*----------------------------------------
+		Events list page (events.html)
+	----------------------------------------*/
+	const initEventsPage = () => {
+		const root = document.getElementById('events-app');
+		const events = window.PARISH_EVENTS;
+		if (!root || !Array.isArray(events)) return;
+
+		const years = Array.from(new Set(events.map((e) => e.year))).sort((a, b) => Number(b) - Number(a));
+		let activeYear = 'all';
+
+		const render = () => {
+			const filtered = activeYear === 'all' ? events : events.filter((e) => e.year === activeYear);
+			const showFeatured = activeYear === 'all' && filtered.length > 0;
+			const featured = showFeatured ? filtered[0] : null;
+			const gridItems = showFeatured ? filtered.slice(1) : filtered;
+
+			const filterButtons = [
+				`<button type="button" class="filter-pill${activeYear === 'all' ? ' is-active' : ''}" data-year="all">Все годы <span class="pill-count">${events.length}</span></button>`,
+				...years.map((year) => {
+					const count = events.filter((e) => e.year === year).length;
+					return `<button type="button" class="filter-pill${activeYear === year ? ' is-active' : ''}" data-year="${escapeHtml(year)}">${escapeHtml(year)} <span class="pill-count">${count}</span></button>`;
+				})
+			].join('');
+
+			let featuredHtml = '';
+			if (featured) {
+				const href = `event.html?id=${encodeURIComponent(featured.id)}`;
+				featuredHtml =
+					'<article class="event-featured">' +
+						`<a class="event-featured-media" href="${href}">` +
+							`<img src="${escapeHtml(featured.image)}" alt="${escapeHtml(featured.alt || featured.title)}" decoding="async" />` +
+							renderMediaBadges(featured) +
+						'</a>' +
+						'<div class="event-featured-body">' +
+							'<div class="event-meta">' +
+								`<span class="event-date">${escapeHtml(featured.date)}</span>` +
+								(featured.category ? `<span class="event-tag">${escapeHtml(featured.category)}</span>` : '') +
+							'</div>' +
+							`<h2><a href="${href}">${escapeHtml(featured.title)}</a></h2>` +
+							`<p class="event-excerpt">${escapeHtml(featured.excerpt)}</p>` +
+							`<a class="btn btn-primary btn-lg" href="${href}">Подробнее о событии</a>` +
+						'</div>' +
+					'</article>';
+			}
+
+			const gridHtml = gridItems.length
+				? `<div class="cards-grid">${gridItems.map(renderEventCardHtml).join('')}</div>`
+				: '';
+
+			root.innerHTML =
+				'<div class="filter-toolbar">' +
+					`<div class="filter-group" role="tablist" aria-label="Фильтр событий по годам">${filterButtons}</div>` +
+					`<span class="filter-summary">Показано: ${filtered.length}</span>` +
+				'</div>' +
+				featuredHtml +
+				gridHtml;
+
+			root.querySelectorAll('[data-year]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					activeYear = btn.getAttribute('data-year') || 'all';
+					render();
+				});
+			});
+		};
+
+		render();
+	};
+
+	/*----------------------------------------
+		Event detail page (event.html?id=...)
+	----------------------------------------*/
+	const initEventDetailPage = () => {
+		const root = document.getElementById('event-detail-app');
+		const events = window.PARISH_EVENTS;
+		if (!root || !Array.isArray(events) || !events.length) return;
+
+		const params = new URLSearchParams(window.location.search);
+		const requestedId = params.get('id');
+		const ev = events.find((item) => item.id === requestedId) || events[0];
+
+		document.title = `${ev.title} — События прихода свв. Петра и Февронии, Брест`;
+
+		const bcTitle = document.getElementById('breadcrumb-current');
+		if (bcTitle) bcTitle.textContent = ev.title;
+
+		const photos = Array.isArray(ev.photos) && ev.photos.length
+			? ev.photos
+			: [{ src: ev.image, thumb: ev.thumb || ev.image, alt: ev.alt || ev.title, caption: ev.title }];
+
+		const videos = Array.isArray(ev.videos) ? ev.videos : [];
+		const paragraphs = Array.isArray(ev.description) && ev.description.length
+			? ev.description
+			: [ev.excerpt];
+
+		const quoteHtml = ev.quote
+			? `<blockquote class="detail-quote"><p>${escapeHtml(ev.quote.text)}</p>` +
+				(ev.quote.author ? `<cite>— ${escapeHtml(ev.quote.author)}</cite>` : '') +
+				'</blockquote>'
+			: '';
+
+		const photosBlockHtml =
+			photos.length > 1
+				? '<section class="detail-subblock" aria-labelledby="event-photos-heading">' +
+						`<h2 class="detail-subblock-title" id="event-photos-heading">${SVG.photo} Фотографии события (${photos.length})</h2>` +
+						'<div class="detail-photo-grid">' +
+							photos
+								.map(
+									(p, idx) =>
+										`<button type="button" class="detail-photo-tile" data-event-photo="${idx}" aria-label="Открыть фото: ${escapeHtml(p.caption || p.alt || ev.title)}">` +
+											`<img src="${escapeHtml(p.thumb || p.src)}" alt="${escapeHtml(p.alt || ev.title)}" loading="lazy" decoding="async" />` +
+										'</button>'
+								)
+								.join('') +
+						'</div>' +
+					'</section>'
+				: '';
+
+		const videosBlockHtml = videos.length
+			? '<section class="detail-subblock" aria-labelledby="event-videos-heading">' +
+					`<h2 class="detail-subblock-title" id="event-videos-heading">${SVG.video} Видеоматериалы</h2>` +
+					`<div class="detail-video-grid${videos.length === 1 ? ' is-single' : ''}">` +
+						videos
+							.map((v, idx) => {
+								const ytId = extractYouTubeId(v.youtube);
+								const poster = v.poster || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : ev.image);
+								return (
+									`<button type="button" class="gallery-card" data-event-video="${idx}" aria-label="Смотреть видео: ${escapeHtml(v.title)}">` +
+										'<div class="gallery-card-media is-video">' +
+											`<img src="${escapeHtml(poster)}" alt="${escapeHtml(v.title)}" loading="lazy" decoding="async" />` +
+											`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
+											`<div class="media-badges"><span class="media-badge">${SVG.video}${escapeHtml(v.duration || 'Видео')}</span></div>` +
+										'</div>' +
+										'<div class="gallery-card-body">' +
+											'<div class="gallery-card-meta"><span>Просмотр на сайте</span></div>' +
+											`<p class="gallery-card-title">${escapeHtml(v.title)}</p>` +
+											(v.caption ? `<p class="gallery-card-caption">${escapeHtml(v.caption)}</p>` : '') +
+										'</div>' +
+									'</button>'
+								);
+							})
+							.join('') +
+					'</div>' +
+				'</section>'
+			: '';
+
+		const related = events.filter((item) => item.id !== ev.id).slice(0, 3);
+		const relatedHtml = related.length
+			? '<section class="related-section" aria-labelledby="related-events-heading">' +
+					'<h2 class="related-title" id="related-events-heading">Другие события прихода</h2>' +
+					`<div class="cards-grid">${related.map(renderEventCardHtml).join('')}</div>` +
+				'</section>'
+			: '';
+
+		root.innerHTML =
+			'<article class="detail-card">' +
+				'<header class="detail-header">' +
+					'<div class="detail-meta-row">' +
+						'<div class="detail-meta-left">' +
+							`<span class="event-date">${escapeHtml(ev.date)}</span>` +
+							(ev.category ? `<span class="event-tag">${escapeHtml(ev.category)}</span>` : '') +
+						'</div>' +
+						'<div class="detail-share-wrap">' +
+							`<button type="button" class="schedule-action-btn" id="detail-share-btn" title="Поделиться ссылкой" aria-label="Поделиться ссылкой на событие">${SVG.share}</button>` +
+							'<span class="schedule-copy-toast" id="detail-share-status" role="status" aria-live="polite"></span>' +
+						'</div>' +
+					'</div>' +
+					`<h1>${escapeHtml(ev.title)}</h1>` +
+					`<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` +
+				'</header>' +
+				'<figure class="detail-cover">' +
+					`<button type="button" class="detail-cover-btn" data-event-photo="0" aria-label="Открыть фотографию в полном размере">` +
+						`<img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.alt || ev.title)}" decoding="async" />` +
+						`<span class="zoom-pill">${SVG.zoom} Увеличить</span>` +
+					'</button>' +
+					`<figcaption>${escapeHtml(photos[0].caption || ev.title)}</figcaption>` +
+				'</figure>' +
+				'<div class="detail-prose">' +
+					paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('') +
+					quoteHtml +
+				'</div>' +
+				photosBlockHtml +
+				videosBlockHtml +
+				'<div class="detail-footer-nav">' +
+					`<a class="btn-outline-warm" href="events.html">${SVG.arrowLeft} Все события</a>` +
+					`<a class="btn-outline-warm" href="gallery.html">Перейти в галерею ${SVG.arrowRight}</a>` +
+				'</div>' +
+			'</article>' +
+			relatedHtml;
+
+		const modalPhotos = photos.map((p) => ({
+			type: 'photo',
+			src: p.src,
+			alt: p.alt || ev.title,
+			title: ev.title,
+			caption: p.caption || ''
+		}));
+
+		const modalVideos = videos.map((v) => ({
+			type: 'video',
+			youtube: v.youtube,
+			videoSrc: v.videoSrc,
+			title: v.title,
+			caption: v.caption || ''
+		}));
+
+		root.querySelectorAll('[data-event-photo]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const idx = Number(btn.getAttribute('data-event-photo')) || 0;
+				MediaModal.open(modalPhotos, idx, btn);
+			});
+		});
+
+		root.querySelectorAll('[data-event-video]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const idx = Number(btn.getAttribute('data-event-video')) || 0;
+				MediaModal.open(modalVideos, idx, btn);
+			});
+		});
+
+		bindShareButton(
+			document.getElementById('detail-share-btn'),
+			document.getElementById('detail-share-status'),
+			ev.title
+		);
+	};
+
+	/*----------------------------------------
+		Gallery page (gallery.html)
+	----------------------------------------*/
+	const initGalleryPage = () => {
+		const root = document.getElementById('gallery-app');
+		const allItems = window.PARISH_GALLERY;
+		if (!root || !Array.isArray(allItems)) return;
+
+		const albums = Array.from(new Set(allItems.map((i) => i.album).filter(Boolean)));
+		let activeType = 'all';
+		let activeAlbum = 'all';
+
+		const getFiltered = () =>
+			allItems.filter((item) => {
+				const matchType = activeType === 'all' || item.type === activeType;
+				const matchAlbum = activeAlbum === 'all' || item.album === activeAlbum;
+				return matchType && matchAlbum;
+			});
+
+		const render = () => {
+			const filtered = getFiltered();
+			const photosCount = allItems.filter((i) => i.type === 'photo').length;
+			const videosCount = allItems.filter((i) => i.type === 'video').length;
+
+			const typeTabs = [
+				{ key: 'all', label: 'Все материалы', count: allItems.length },
+				{ key: 'photo', label: 'Фотографии', count: photosCount },
+				{ key: 'video', label: 'Видео', count: videosCount }
+			]
+				.map(
+					(t) =>
+						`<button type="button" class="filter-pill${activeType === t.key ? ' is-active' : ''}" data-gallery-type="${t.key}">${t.label} <span class="pill-count">${t.count}</span></button>`
+				)
+				.join('');
+
+			const albumChips = [
+				`<button type="button" class="filter-chip${activeAlbum === 'all' ? ' is-active' : ''}" data-gallery-album="all">Все темы</button>`,
+				...albums.map(
+					(alb) =>
+						`<button type="button" class="filter-chip${activeAlbum === alb ? ' is-active' : ''}" data-gallery-album="${escapeHtml(alb)}">${escapeHtml(alb)}</button>`
+				)
+			].join('');
+
+			const cardsHtml = filtered.length
+				? '<div class="gallery-grid">' +
+					filtered
+						.map((item, idx) => {
+							if (item.type === 'video') {
+								const ytId = extractYouTubeId(item.youtube);
+								const poster = item.poster || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '');
+								return (
+									`<button type="button" class="gallery-card" data-gallery-index="${idx}" aria-label="Смотреть видео: ${escapeHtml(item.title)}">` +
+										'<div class="gallery-card-media is-video">' +
+											`<img src="${escapeHtml(poster)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
+											`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
+											`<div class="media-badges"><span class="media-badge">${SVG.video}${escapeHtml(item.duration || 'Видео')}</span></div>` +
+										'</div>' +
+										'<div class="gallery-card-body">' +
+											`<div class="gallery-card-meta"><span>${escapeHtml(item.album || 'Видео')}</span><span>${escapeHtml(item.date || '')}</span></div>` +
+											`<p class="gallery-card-title">${escapeHtml(item.title)}</p>` +
+										'</div>' +
+									'</button>'
+								);
+							}
+							return (
+								`<button type="button" class="gallery-card" data-gallery-index="${idx}" aria-label="Открыть фото: ${escapeHtml(item.title)}">` +
+									'<div class="gallery-card-media">' +
+										`<img src="${escapeHtml(item.thumb || item.src)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
+										`<span class="photo-zoom-hint" aria-hidden="true">${SVG.zoom}</span>` +
+									'</div>' +
+									'<div class="gallery-card-body">' +
+										`<div class="gallery-card-meta"><span>${escapeHtml(item.album || 'Фото')}</span><span>${escapeHtml(item.date || '')}</span></div>` +
+										`<p class="gallery-card-title">${escapeHtml(item.title)}</p>` +
+									'</div>' +
+								'</button>'
+							);
+						})
+						.join('') +
+					'</div>'
+				: '<div class="empty-state"><p>В выбранной категории пока нет материалов.</p><button type="button" class="btn-outline-warm" data-reset-gallery>Показать всё</button></div>';
+
+			root.innerHTML =
+				'<div class="filter-toolbar">' +
+					`<div class="filter-group" role="tablist" aria-label="Тип материалов">${typeTabs}</div>` +
+					`<span class="filter-summary">Показано: ${filtered.length}</span>` +
+				'</div>' +
+				`<div class="filter-secondary" aria-label="Фильтр по темам">${albumChips}</div>` +
+				cardsHtml;
+
+			root.querySelectorAll('[data-gallery-type]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					activeType = btn.getAttribute('data-gallery-type') || 'all';
+					render();
+				});
+			});
+
+			root.querySelectorAll('[data-gallery-album]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					activeAlbum = btn.getAttribute('data-gallery-album') || 'all';
+					render();
+				});
+			});
+
+			const resetBtn = root.querySelector('[data-reset-gallery]');
+			if (resetBtn) {
+				resetBtn.addEventListener('click', () => {
+					activeType = 'all';
+					activeAlbum = 'all';
+					render();
+				});
+			}
+
+			root.querySelectorAll('[data-gallery-index]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const idx = Number(btn.getAttribute('data-gallery-index')) || 0;
+					MediaModal.open(filtered, idx, btn);
+				});
+			});
+		};
+
+		render();
+	};
+
+	/*----------------------------------------
+		Articles list page (articles.html)
+	----------------------------------------*/
+	const renderArticleCardHtml = (art) => {
+		const href = `article.html?id=${encodeURIComponent(art.id)}`;
+		return (
+			'<article class="article-card">' +
+				`<a class="article-card-media" href="${href}" tabindex="-1">` +
+					`<img src="${escapeHtml(art.coverThumb || art.cover)}" alt="${escapeHtml(art.coverAlt || art.title)}" loading="lazy" decoding="async" />` +
+				'</a>' +
+				'<div class="article-card-body">' +
+					'<div class="article-meta">' +
+						`<span class="event-tag">${escapeHtml(art.category)}</span>` +
+						`<span>${escapeHtml(art.date)}</span>` +
+						(art.readTime ? `<span>· ${escapeHtml(art.readTime)}</span>` : '') +
+					'</div>' +
+					`<h2><a href="${href}">${escapeHtml(art.title)}</a></h2>` +
+					`<p class="article-excerpt">${escapeHtml(art.excerpt)}</p>` +
+					`<a class="btn-outline-warm" href="${href}">Читать статью ${SVG.arrowRight}</a>` +
+				'</div>' +
+			'</article>'
+		);
+	};
+
+	const initArticlesPage = () => {
+		const root = document.getElementById('articles-app');
+		const articles = window.PARISH_ARTICLES;
+		if (!root || !Array.isArray(articles)) return;
+
+		const categories = Array.from(new Set(articles.map((a) => a.category).filter(Boolean)));
+		let activeCat = 'all';
+
+		const render = () => {
+			const filtered = activeCat === 'all' ? articles : articles.filter((a) => a.category === activeCat);
+			const buttons = [
+				`<button type="button" class="filter-pill${activeCat === 'all' ? ' is-active' : ''}" data-article-cat="all">Все статьи <span class="pill-count">${articles.length}</span></button>`,
+				...categories.map((cat) => {
+					const count = articles.filter((a) => a.category === cat).length;
+					return `<button type="button" class="filter-pill${activeCat === cat ? ' is-active' : ''}" data-article-cat="${escapeHtml(cat)}">${escapeHtml(cat)} <span class="pill-count">${count}</span></button>`;
+				})
+			].join('');
+
+			root.innerHTML =
+				'<div class="filter-toolbar">' +
+					`<div class="filter-group" role="tablist" aria-label="Рубрики статей">${buttons}</div>` +
+					`<span class="filter-summary">Статей: ${filtered.length}</span>` +
+				'</div>' +
+				`<div class="articles-grid">${filtered.map(renderArticleCardHtml).join('')}</div>`;
+
+			root.querySelectorAll('[data-article-cat]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					activeCat = btn.getAttribute('data-article-cat') || 'all';
+					render();
+				});
+			});
+		};
+
+		render();
+	};
+
+	/*----------------------------------------
+		Article detail page (article.html?id=...)
+	----------------------------------------*/
+	const initArticleDetailPage = () => {
+		const root = document.getElementById('article-detail-app');
+		const articles = window.PARISH_ARTICLES;
+		if (!root || !Array.isArray(articles) || !articles.length) return;
+
+		const params = new URLSearchParams(window.location.search);
+		const requestedId = params.get('id');
+		const art = articles.find((item) => item.id === requestedId) || articles[0];
+
+		document.title = `${art.title} — Духовное чтение | Приход свв. Петра и Февронии`;
+
+		const bcTitle = document.getElementById('breadcrumb-current');
+		if (bcTitle) bcTitle.textContent = art.title;
+
+		const modalPhotos = [
+			{
+				type: 'photo',
+				src: art.cover,
+				alt: art.coverAlt || art.title,
+				title: art.title,
+				caption: art.coverCaption || ''
+			}
+		];
+
+		const contentHtml = (art.content || [])
+			.map((block) => {
+				if (block.type === 'h2') {
+					return `<h2>${escapeHtml(block.text)}</h2>`;
+				}
+				if (block.type === 'quote') {
+					return (
+						'<blockquote class="detail-quote">' +
+							`<p>${escapeHtml(block.text)}</p>` +
+							(block.author ? `<cite>— ${escapeHtml(block.author)}</cite>` : '') +
+						'</blockquote>'
+					);
+				}
+				if (block.type === 'list' && Array.isArray(block.items)) {
+					return `<ul>${block.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+				}
+				if (block.type === 'image') {
+					const photoIndex = modalPhotos.length;
+					modalPhotos.push({
+						type: 'photo',
+						src: block.src,
+						alt: block.alt || art.title,
+						title: art.title,
+						caption: block.caption || ''
+					});
+					return (
+						'<figure class="detail-inline-figure">' +
+							`<button type="button" data-article-photo="${photoIndex}" aria-label="Увеличить изображение: ${escapeHtml(block.alt || art.title)}">` +
+								`<img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || art.title)}" loading="lazy" decoding="async" />` +
+								`<span class="zoom-pill">${SVG.zoom} Увеличить</span>` +
+							'</button>' +
+							(block.caption ? `<figcaption>${escapeHtml(block.caption)}</figcaption>` : '') +
+						'</figure>'
+					);
+				}
+				return `<p>${escapeHtml(block.text)}</p>`;
+			})
+			.join('');
+
+		const related = articles.filter((item) => item.id !== art.id).slice(0, 2);
+		const relatedHtml = related.length
+			? '<section class="related-section" aria-labelledby="related-articles-heading">' +
+					'<h2 class="related-title" id="related-articles-heading">Читайте также</h2>' +
+					`<div class="articles-grid">${related.map(renderArticleCardHtml).join('')}</div>` +
+				'</section>'
+			: '';
+
+		const isPortraitCover = /img_1|spiridon|gavriil|luka|efrosinia/.test(art.cover || '');
+
+		root.innerHTML =
+			'<article class="detail-card">' +
+				'<header class="detail-header">' +
+					'<div class="detail-meta-row">' +
+						'<div class="detail-meta-left">' +
+							`<span class="event-tag">${escapeHtml(art.category)}</span>` +
+							`<span>${escapeHtml(art.date)}</span>` +
+							(art.readTime ? `<span>· ${escapeHtml(art.readTime)}</span>` : '') +
+							(art.author ? `<span>· ${escapeHtml(art.author)}</span>` : '') +
+						'</div>' +
+						'<div class="detail-share-wrap">' +
+							`<button type="button" class="schedule-action-btn" id="detail-share-btn" title="Поделиться статьёй" aria-label="Поделиться ссылкой на статью">${SVG.share}</button>` +
+							'<span class="schedule-copy-toast" id="detail-share-status" role="status" aria-live="polite"></span>' +
+						'</div>' +
+					'</div>' +
+					`<h1>${escapeHtml(art.title)}</h1>` +
+					`<p class="detail-lead">${escapeHtml(art.excerpt)}</p>` +
+				'</header>' +
+				`<figure class="detail-cover${isPortraitCover ? ' is-portrait' : ''}">` +
+					'<button type="button" class="detail-cover-btn" data-article-photo="0" aria-label="Открыть иллюстрацию в полном размере">' +
+						`<img src="${escapeHtml(art.cover)}" alt="${escapeHtml(art.coverAlt || art.title)}" decoding="async" />` +
+						`<span class="zoom-pill">${SVG.zoom} Увеличить</span>` +
+					'</button>' +
+					(art.coverCaption ? `<figcaption>${escapeHtml(art.coverCaption)}</figcaption>` : '') +
+				'</figure>' +
+				`<div class="detail-prose">${contentHtml}</div>` +
+				'<div class="detail-footer-nav">' +
+					`<a class="btn-outline-warm" href="articles.html">${SVG.arrowLeft} Все статьи</a>` +
+					`<a class="btn-outline-warm" href="index.html#schedule">Расписание богослужений ${SVG.arrowRight}</a>` +
+				'</div>' +
+			'</article>' +
+			relatedHtml;
+
+		root.querySelectorAll('[data-article-photo]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const idx = Number(btn.getAttribute('data-article-photo')) || 0;
+				MediaModal.open(modalPhotos, idx, btn);
+			});
+		});
+
+		bindShareButton(
+			document.getElementById('detail-share-btn'),
+			document.getElementById('detail-share-status'),
+			art.title
+		);
+	};
+
 	const init = () => {
 		initScheduleToday();
 		initScheduleShare();
@@ -521,6 +1361,11 @@
 		initReveal();
 		initNavbar();
 		initParallax();
+		initEventsPage();
+		initEventDetailPage();
+		initGalleryPage();
+		initArticlesPage();
+		initArticleDetailPage();
 	};
 
 	if (document.readyState === 'loading') {

@@ -1,6 +1,7 @@
 @use 'sass:color';
 @use 'custom-settings' as *;
 @use 'base';
+@use 'pages';
 
 html,
 body {
@@ -92,9 +93,10 @@ a {
 	background: none;
 	transition: .3s all;
 
-	@media screen and (max-width: $screen-sm - 1) {
-		background: $brand-white;
-		box-shadow: 0 2px 10px 0 rgba(0, 0, 0, .1);
+	@media screen and (max-width: $screen-md - 1) {
+		background: rgba(255, 255, 255, .97);
+		backdrop-filter: blur(10px);
+		box-shadow: 0 2px 12px 0 rgba(0, 0, 0, .08);
 	}
 
 	// animate hamburger menu
@@ -138,25 +140,52 @@ a {
 	.navbar-nav {
 		> li {
 			> a {
-				padding: 54px 0;
-				margin: 0 15px;
+				padding: 34px 0;
+				margin: 0 10px;
 				color: $brand-white;
-				font-size: 15px;
+				font-size: 13px;
+				font-weight: 600;
+				letter-spacing: .05em;
 				position: relative;
 				text-transform: uppercase;
-				@media screen and (max-width: $screen-sm - 1) {
-					padding: 15px 0;
-					color: rgba(0, 0, 0, .75);
+				@media screen and (min-width: $screen-lg) {
+					margin: 0 13px;
+					font-size: 14px;
+				}
+				@media screen and (max-width: $screen-md - 1) {
+					padding: 13px 4px;
+					margin: 0;
+					font-size: 14px;
+					color: rgba(0, 0, 0, .82);
+					border-bottom: 1px solid rgba(0, 0, 0, .05);
+				}
+				&::after {
+					content: "";
+					position: absolute;
+					left: 0;
+					right: 0;
+					bottom: 22px;
+					height: 2px;
+					background: $heading-on-photo;
+					transform: scaleX(0);
+					transform-origin: center;
+					transition: transform .25s ease, background-color .25s ease, bottom .25s ease;
+					@media screen and (max-width: $screen-md - 1) {
+						display: none;
+					}
 				}
 				&:hover, &:active {
-					color: rgba(255, 255, 255, .8);
-					@media screen and (max-width: $screen-sm - 1) {
+					color: rgba(255, 255, 255, .85);
+					&::after {
+						transform: scaleX(1);
+					}
+					@media screen and (max-width: $screen-md - 1) {
 						color: $brand-link;
 					}
 				}
 				&:focus-visible {
 					outline-color: $heading-on-photo;
-					@media screen and (max-width: $screen-sm - 1) {
+					@media screen and (max-width: $screen-md - 1) {
 						outline-color: $brand-link;
 					}
 				}
@@ -165,13 +194,16 @@ a {
 				> a {
 					background: none;
 					color: $heading-on-photo;
-					@media screen and (max-width: $screen-sm - 1) {
+					&::after {
+						transform: scaleX(1);
+					}
+					@media screen and (max-width: $screen-md - 1) {
 						color: $brand-link;
 					}
 					&:active, &:focus, &:hover {
 						background: none;
 						color: $heading-on-photo;
-						@media screen and (max-width: $screen-sm - 1) {
+						@media screen and (max-width: $screen-md - 1) {
 							color: $brand-link;
 						}
 					}
@@ -180,18 +212,34 @@ a {
 		}
 	}
 
-	&.scrolled {
-		background: $brand-white;
-		box-shadow: 0 1px 3px 0 rgba(0, 0, 0, .09);
+	&.scrolled,
+	&.navbar-solid {
+		background: rgba(255, 255, 255, .96);
+		backdrop-filter: blur(10px);
+		box-shadow: 0 2px 14px 0 rgba(0, 0, 0, .08);
+		.navbar-brand-link {
+			color: $brand-dark;
+			.brand-cross {
+				color: $brand-link;
+			}
+			&:hover,
+			&:focus {
+				color: $brand-link;
+			}
+		}
 		.navbar-nav {
 			> li {
 				> a {
-					padding-top: 20px;
-					padding-bottom: 20px;
-					color: rgba(0, 0, 0, .75);
-					@media screen and (max-width: $screen-sm - 1) {
-						padding-top: 15px;
-						padding-bottom: 15px;
+					padding-top: 18px;
+					padding-bottom: 18px;
+					color: rgba(0, 0, 0, .8);
+					@media screen and (max-width: $screen-md - 1) {
+						padding-top: 13px;
+						padding-bottom: 13px;
+					}
+					&::after {
+						bottom: 10px;
+						background: $brand-primary;
 					}
 					&:hover {
 						color: $brand-link !important;

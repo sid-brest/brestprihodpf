@@ -36,9 +36,11 @@ jobs:
       - name: Prepare preview site
         run: |
           mkdir -p _site/js
-          cp index.html _site/index.html
-          sed -i '0,/<head>/{s|<head>|<head>\n    <meta name="robots" content="noindex, nofollow" />|}' _site/index.html
-          cp -r css img fonts _site/
+          cp *.html _site/
+          for f in _site/*.html; do
+            sed -i '0,/<head>/{s|<head>|<head>\n    <meta name="robots" content="noindex, nofollow" />|}' "$f"
+          done
+          cp -r css img fonts data _site/
           cp js/*.min.js _site/js/
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
           touch _site/.nojekyll

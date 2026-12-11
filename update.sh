@@ -10,11 +10,12 @@ git -C "$REPO" reset --hard
 git -C "$REPO" pull --ff-only
 
 rsync -a --chmod=D755,F644 \
-  --include='/index.html' \
+  --include='/*.html' \
   --include='/robots.txt' \
   --include='/sitemap.xml' \
   --include='/css/' --include='/css/style.min.css' \
   --include='/js/'  --include='/js/custom.min.js' \
+  --include='/data/' --include='/data/*.js' \
   --include='/img/' --include='/img/*.webp' --include='/img/*.jpg' --include='/img/*.png' --include='/img/*.ico' \
   --include='/fonts/' --include='/fonts/open-sans/' --include='/fonts/open-sans/*.woff2' --include='/fonts/open-sans/LICENSE.txt' \
   --include='/fonts/miama-nueva/' --include='/fonts/miama-nueva/*.woff2' --include='/fonts/miama-nueva/LICENSE.txt' \

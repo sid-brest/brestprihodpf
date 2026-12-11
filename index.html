@@ -30,7 +30,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
     <link rel="preload" as="font" href="fonts/open-sans/OpenSans-cyrillic.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="font" href="fonts/miama-nueva/MiamaNueva.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/style.min.css?v=20261206b" />
+    <link rel="stylesheet" href="css/style.min.css?v=20261212a" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -63,6 +63,15 @@
     <nav class="navbar navbar-fixed-top probootstrap-navbar" aria-label="Основная навигация">
       <div class="container">
         <div class="navbar-header">
+          <a class="navbar-brand-link" href="index.html">
+            <svg class="brand-cross" width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="10" y1="2" x2="10" y2="22"></line>
+              <line x1="6.5" y1="5.5" x2="13.5" y2="5.5"></line>
+              <line x1="4" y1="10" x2="16" y2="10"></line>
+              <line x1="7" y1="16.8" x2="13" y2="18.6"></line>
+            </svg>
+            <span>Приход Петра и Февронии<span class="brand-subtitle">г. Брест</span></span>
+          </a>
           <button
             type="button"
             class="navbar-toggle collapsed"
@@ -74,8 +83,6 @@
             <span class="icon-bar"></span>
             <span class="icon-bar"></span>
           </button>
-          <!-- <a class="navbar-brand" href="index.html"
-          title="Православный приход святых благоверных князей Петра и Февронии Муромских в г. Бресте Брестской епархии Белорусской Православной Церкви (Белорусского Экзархата Московского Патриархата)">Православный приход святых благоверных князей Петра и Февронии Муромских в г. Бресте Брестской епархии Белорусской Православной Церкви (Белорусского Экзархата Московского Патриархата)</a> -->
         </div>
 
         <div id="navbar-collapse" class="navbar-collapse collapse">
@@ -86,7 +93,9 @@
             <li><a href="#history" data-nav-section="history">История</a></li>
             <li><a href="#staff" data-nav-section="staff">Духовенство</a></li>
             <li><a href="#schedule" data-nav-section="schedule">Расписание</a></li>
-            <li><a href="#events" data-nav-section="events">События</a></li>
+            <li><a href="events.html">События</a></li>
+            <li><a href="gallery.html">Галерея</a></li>
+            <li><a href="articles.html">Статьи</a></li>
             <li><a href="#contact" data-nav-section="contact">Контакты</a></li>
           </ul>
         </div>
@@ -626,257 +635,92 @@
       </div>
     </section>
 
-    <!-- Events -->
+    <!-- Parish Hub: Links to Events, Gallery & Articles -->
 
-    <section
-      class="probootstrap-section-bg overlay"
-      data-parallax
-      id="events"
-      data-section="events"
-    >
-      <img
-        class="section-bg-img"
-        src="img/hero_bg_7-1400.webp"
-        srcset="img/hero_bg_7-760.webp 760w, img/hero_bg_7-1400.webp 1400w, img/hero_bg_7.webp 1900w"
-        sizes="100vw"
-        width="1900"
-        height="1200"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
+    <section class="parish-hub" aria-labelledby="parish-hub-heading">
       <div class="container">
         <div class="row">
           <div class="col-md-12 text-center probootstrap-animate">
-            <div class="probootstrap-heading">
-              <h2 class="heading-group">
-                <span class="primary-heading">События</span>
+            <div class="probootstrap-heading dark">
+              <h2 class="heading-group" id="parish-hub-heading">
+                <span class="primary-heading">Жизнь</span>
                 <span class="secondary-heading">прихода</span>
               </h2>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+        <div class="hub-grid">
+          <a class="hub-card probootstrap-animate" href="events.html">
+            <div class="hub-card-media">
+              <img
+                src="img/img_square_23-400.webp"
+                srcset="img/img_square_23-400.webp 400w, img/img_square_23.webp 800w"
+                sizes="(max-width: 767px) calc(100vw - 30px), 360px"
+                alt="События прихода"
+                width="800"
+                height="450"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="hub-card-badge">Новости и фотоотчёты</span>
+            </div>
+            <div class="hub-card-body">
+              <h3>События прихода</h3>
+              <p>
+                Праздники, паломнические поездки, встречи с детьми и приходские
+                новости с подробными описаниями, фото и видео.
+              </p>
+              <span class="hub-card-cta">Все события &rarr;</span>
+            </div>
+          </a>
 
-    <section class="probootstrap-section probootstrap-cards">
-      <div class="container">
-        <div class="row">
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_12.webp" srcset="img/img_square_12-400.webp 400w, img/img_square_12.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="День памяти Иверской иконы Божией Матери, октябрь 2020" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">октябрь 2020</span>
-                <h3>День памяти Иверской иконы Божией Матери</h3>
-              </div>
+          <a class="hub-card probootstrap-animate" href="gallery.html">
+            <div class="hub-card-media">
+              <img
+                src="img/hero_bg_2-760.webp"
+                srcset="img/hero_bg_2-760.webp 760w, img/hero_bg_2-1400.webp 1400w"
+                sizes="(max-width: 767px) calc(100vw - 30px), 360px"
+                alt="Фото и видео галерея храма"
+                width="760"
+                height="480"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="hub-card-badge">Фото и видео</span>
             </div>
-          </div>
+            <div class="hub-card-body">
+              <h3>Галерея</h3>
+              <p>
+                Фотографии храма, богослужений, истории строительства и
+                видеосюжеты с просмотром прямо на сайте.
+              </p>
+              <span class="hub-card-cta">Открыть галерею &rarr;</span>
+            </div>
+          </a>
 
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_10.webp" srcset="img/img_square_10-400.webp 400w, img/img_square_10.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Духовное окормление военных, февраль 2021" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">февраль 2021</span>
-                <h3>Духовное окормление военных</h3>
-              </div>
+          <a class="hub-card probootstrap-animate" href="articles.html">
+            <div class="hub-card-media">
+              <img
+                src="img/img_1-480.webp"
+                srcset="img/img_1-480.webp 480w, img/img_1.webp 760w"
+                sizes="(max-width: 767px) calc(100vw - 30px), 360px"
+                alt="Духовное чтение — православные статьи"
+                width="480"
+                height="642"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="hub-card-badge">Духовное чтение</span>
             </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_8.webp" srcset="img/img_square_8-400.webp 400w, img/img_square_8.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="День Семьи, май 2021" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">май 2021</span>
-                <h3>День Семьи</h3>
-              </div>
+            <div class="hub-card-body">
+              <h3>Православные статьи</h3>
+              <p>
+                Материалы о святых покровителях прихода, чудотворных иконах,
+                праздниках и духовной жизни христианина.
+              </p>
+              <span class="hub-card-cta">Читать статьи &rarr;</span>
             </div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_7.webp" srcset="img/img_square_7-400.webp 400w, img/img_square_7.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Передача духовной литературы в библиотеку, апрель 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">апрель 2022</span>
-                <h3>Передача духовной литературы в библиотеку</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_11.webp" srcset="img/img_square_11-400.webp 400w, img/img_square_11.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Вербное воскресение, апрель 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">апрель 2022</span>
-                <h3>Вербное воскресение</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_9.webp" srcset="img/img_square_9-400.webp 400w, img/img_square_9.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="День жён-мироносиц, май 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">май 2022</span>
-                <h3>День жён-мироносиц</h3>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_13.webp" srcset="img/img_square_13-400.webp 400w, img/img_square_13.webp 800w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Сестричество прихода, май 2022" width="800" height="505" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">май 2022</span>
-                <h3>Сестричество</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_14.webp" srcset="img/img_square_14-400.webp 400w, img/img_square_14.webp 800w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Воскресная школа, сентябрь 2022" width="800" height="518" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">сентябрь 2022</span>
-                <h3>Воскресная школа</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_15.webp" srcset="img/img_square_15-400.webp 400w, img/img_square_15.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Братство прихода, сентябрь 2022" width="700" height="462" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">сентябрь 2022</span>
-                <h3>Братство</h3>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_16.webp" srcset="img/img_square_16-400.webp 400w, img/img_square_16.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Паломническая поездка к православным святыням Минска, сентябрь 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">сентябрь 2022</span>
-                <h3>Паломническая поездка к православным святыням г. Минска</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_17.webp" srcset="img/img_square_17-400.webp 400w, img/img_square_17.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Паломники у святынь Минска, сентябрь 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">сентябрь 2022</span>
-                <h3>Паломническая поездка к православным святыням г. Минска</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_19.webp" srcset="img/img_square_19-400.webp 400w, img/img_square_19.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="День части в 111-й гвардейской артиллерийской бригаде, октябрь 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">октябрь 2022</span>
-                <h3>День части в 111-й гвардейской артиллерийской бригаде</h3>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_18.webp" srcset="img/img_square_18-400.webp 400w, img/img_square_18.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="День матери: урок нравственности, октябрь 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">октябрь 2022</span>
-                <h3>День матери. <br />Урок нравственности</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_20.webp" srcset="img/img_square_20-400.webp 400w, img/img_square_20.webp 700w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Выставка православной книги на Покров и День матери, октябрь 2022" width="700" height="525" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">октябрь 2022</span>
-                <h3>
-                  Выставка православной книги на празднование Покрова Пресвятой
-                  Богородицы и Дня матери
-                </h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_21.webp" srcset="img/img_square_21-400.webp 400w, img/img_square_21.webp 800w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Утренник, посвящённый Дню матери, октябрь 2022" width="800" height="600" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">октябрь 2022</span>
-                <h3>Утренник, посвящённый Дню матери</h3>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_22.webp" srcset="img/img_square_22-400.webp 400w, img/img_square_22.webp 800w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Утренник, посвящённый Рождеству Христову, январь 2023" width="800" height="393" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">январь 2023</span>
-                <h3>Утренник, посвящённый Рождеству Христову</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-4 col-sm-4 probootstrap-animate">
-            <div class="probootstrap-block-image">
-              <figure>
-                <img src="img/img_square_23.webp" srcset="img/img_square_23-400.webp 400w, img/img_square_23.webp 800w" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 991px) 220px, (max-width: 1199px) 294px, 360px" alt="Беседа с детьми «Я и моя семья без сквернословия», октябрь 2026" width="800" height="450" loading="lazy" decoding="async" />
-              </figure>
-              <div class="text">
-                <span class="date">октябрь 2026</span>
-                <h3>Беседа с детьми: «Я и моя семья без сквернословия»</h3>
-              </div>
-            </div>
-          </div>
+          </a>
         </div>
       </div>
     </section>
@@ -965,10 +809,20 @@
 
     <footer class="probootstrap-copyright">
       <div class="container">
-        <p class="footer-title">
-          Приход храма святых благоверных князя Петра и княгини Февронии
-          Муромских в г. Бресте
-        </p>
+        <div class="footer-top">
+          <p class="footer-title">
+            Приход храма святых благоверных князя Петра и княгини Февронии
+            Муромских в г. Бресте
+          </p>
+          <ul class="footer-nav" aria-label="Разделы сайта">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="index.html#schedule">Расписание</a></li>
+            <li><a href="events.html">События</a></li>
+            <li><a href="gallery.html">Галерея</a></li>
+            <li><a href="articles.html">Статьи</a></li>
+            <li><a href="index.html#contact">Контакты</a></li>
+          </ul>
+        </div>
         <div class="footer-bottom">
           <p class="copyright-text">&copy; 2022–2026</p>
           <p class="footer-credit">
@@ -980,7 +834,7 @@
       </div>
     </footer>
 
-    <script src="js/custom.min.js?v=20261206b" defer></script>
+    <script src="js/custom.min.js?v=20261212a" defer></script>
     <!-- <script src="https://app.embed.im/snow.js" defer></script> -->
 
     <!-- Pop-up window -->
