@@ -286,6 +286,12 @@ html[data-theme="dark"] {
 		border-color: #4aa960;
 		color: #9be8ad;
 	}
+	.schedule-copy-toast {
+		background: #2b2722;
+		border: 1px solid var(--border-warm);
+		color: var(--text-heading);
+		box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+	}
 
 	.filter-pill {
 		color: var(--text-body);

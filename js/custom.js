@@ -564,6 +564,25 @@
 		return ok;
 	};
 
+	const syncBodyModalLock = () => {
+		const anyOpen = Boolean(
+			document.querySelector('.media-modal.is-open, .search-modal.is-open, .announcements-modal.is-open')
+		);
+		document.body.classList.toggle('modal-open', anyOpen);
+	};
+
+	const closeMobileNavIfOpen = () => {
+		const collapse = document.getElementById('navbar-collapse');
+		const toggle = document.querySelector('.navbar-toggle');
+		if (collapse && collapse.classList.contains('is-open')) {
+			collapse.classList.remove('is-open');
+			if (toggle) {
+				toggle.classList.add('collapsed');
+				toggle.setAttribute('aria-expanded', 'false');
+			}
+		}
+	};
+
 	const SVG = {
 		arrowRight:
 			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
@@ -592,13 +611,7 @@
 		check:
 			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
 		eye:
-			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
-		users:
-			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
-		flame:
-			'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
-		trend:
-			'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
 	};
 
 	/*----------------------------------------
@@ -651,14 +664,6 @@
 			return get(type, item);
 		};
 
-		const getTopIds = (type, list, count = 3) =>
-			new Set(
-				[...list]
-					.sort((a, b) => get(type, b).uniqueViews - get(type, a).uniqueViews)
-					.slice(0, count)
-					.map((item) => item.id)
-			);
-
 		const sortItems = (type, list, mode) => {
 			const copy = [...list];
 			if (mode === 'oldest') {
@@ -684,7 +689,7 @@
 				`<span class="detail-stat-chip" title="Уникальные просмотры">${SVG.eye}<span>Просмотров:</span> <strong>${fmt(stats.uniqueViews)}</strong></span>` +
 			'</div>';
 
-		return { get, record, getTopIds, sortItems, renderCardStats, renderDetailStats, fmt };
+		return { get, record, sortItems, renderCardStats, renderDetailStats, fmt };
 	})();
 
 	/*----------------------------------------
@@ -761,6 +766,7 @@
 
 			document.addEventListener('keydown', (e) => {
 				if (!modal || !modal.classList.contains('is-open')) return;
+				if (document.querySelector('.search-modal.is-open, .announcements-modal.is-open')) return;
 				const canNav = items.length > 1 && items[index] && items[index].type !== 'video';
 				if (e.key === 'Escape') {
 					close();
@@ -922,8 +928,8 @@
 			items = list;
 			onItemView = typeof viewCallback === 'function' ? viewCallback : null;
 			lastTrigger = triggerEl || document.activeElement;
-			document.body.classList.add('modal-open');
 			modal.classList.add('is-open');
+			syncBodyModalLock();
 			show(startIndex);
 			closeBtn.focus();
 		};
@@ -933,7 +939,7 @@
 			stopDemoTimer();
 			onItemView = null;
 			modal.classList.remove('is-open');
-			document.body.classList.remove('modal-open');
+			syncBodyModalLock();
 			stage.innerHTML = ''; // stops YouTube/HTML5 playback immediately
 			if (lastTrigger && typeof lastTrigger.focus === 'function') {
 				lastTrigger.focus();
@@ -1080,12 +1086,6 @@
 		{ key: 'popular', label: 'Популярные' },
 		{ key: 'relevant', label: 'По релевантности' },
 		{ key: 'oldest', label: 'Сначала старые' }
-	];
-
-	const GALLERY_FILTER_OPTIONS = [
-		{ key: 'all', label: 'Все материалы' },
-		{ key: 'photo', label: 'Фотографии' },
-		{ key: 'video', label: 'Видео' }
 	];
 
 	const renderDropdownHtml = (options, currentKey, attrName) => {
@@ -1486,8 +1486,9 @@
 		render();
 
 		// Open specific item directly if navigated from global search (#item=...)
-		const hashMatch = window.location.hash.match(/^#item=(.+)$/);
-		if (hashMatch) {
+		const openFromHash = () => {
+			const hashMatch = window.location.hash.match(/^#item=(.+)$/);
+			if (!hashMatch) return;
 			const targetId = decodeURIComponent(hashMatch[1]);
 			const sorted = ViewStats.sortItems('gallery', allItems, sortMode);
 			const idx = sorted.findIndex((item) => item.id === targetId);
@@ -1501,7 +1502,9 @@
 					MediaModal.open(photoItems, photoIdx, null, updateCardViewsInDom);
 				}
 			}
-		}
+		};
+		openFromHash();
+		window.addEventListener('hashchange', openFromHash);
 	};
 
 	/*----------------------------------------
@@ -1855,6 +1858,7 @@
 			activeJumpBar.remove();
 			activeJumpBar = null;
 		}
+		document.body.classList.remove('has-search-jump');
 	};
 
 	const applyPageHighlight = (query, preferredHash) => {
@@ -1959,6 +1963,7 @@
 			`<button type="button" class="js-hit-clear" aria-label="Убрать подсветку" title="Убрать подсветку">${SVG.close}</button>`;
 		document.body.appendChild(bar);
 		activeJumpBar = bar;
+		document.body.classList.add('has-search-jump');
 
 		const countEl = bar.querySelector('.search-jump-count');
 		const prevBtn = bar.querySelector('.js-hit-prev');
@@ -2001,6 +2006,7 @@
 		let input = null;
 		let resultsEl = null;
 		let lastTrigger = null;
+		let cachedIndex = null;
 
 		const withQueryParam = (urlStr, query) => {
 			const hashIdx = urlStr.indexOf('#');
@@ -2103,7 +2109,8 @@
 
 			dialog.classList.add('has-results');
 			const terms = parseSearchTerms(trimmed);
-			const items = buildIndex();
+			if (!cachedIndex) cachedIndex = buildIndex();
+			const items = cachedIndex;
 
 			const matches = items
 				.filter((item) => {
@@ -2141,6 +2148,10 @@
 					if (sameDoc) {
 						e.preventDefault();
 						close();
+						if (dest.hash && dest.hash.startsWith('#item=')) {
+							window.location.hash = dest.hash;
+							return;
+						}
 						if (window.history && window.history.replaceState) {
 							window.history.replaceState(null, '', dest.pathname + dest.search + dest.hash);
 						}
@@ -2181,9 +2192,10 @@
 
 		const open = (trigger) => {
 			ensureModal();
+			closeMobileNavIfOpen();
 			lastTrigger = trigger || document.activeElement;
-			document.body.classList.add('modal-open');
 			modal.classList.add('is-open');
+			syncBodyModalLock();
 			input.value = '';
 			renderResults('');
 			setTimeout(() => input.focus(), 20);
@@ -2192,7 +2204,7 @@
 		const close = () => {
 			if (!modal || !modal.classList.contains('is-open')) return;
 			modal.classList.remove('is-open');
-			document.body.classList.remove('modal-open');
+			syncBodyModalLock();
 			if (lastTrigger && typeof lastTrigger.focus === 'function') {
 				lastTrigger.focus();
 			}
@@ -2360,7 +2372,7 @@
 				track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
 			}
 			syncDotsAndControls();
-			scheduleReadCurrent(fromUserNav || openedManually ? 700 : 2200);
+			scheduleReadCurrent(fromUserNav || openedManually ? 600 : 2200);
 		};
 
 		const renderAnnouncementSlide = (item) => {
@@ -2444,7 +2456,7 @@
 					'</div>' +
 					`<div class="announcements-footer${hasMulti ? ' has-pager' : ''}">` +
 						pagerHtml +
-						'<button type="button" class="btn-outline-parish js-close-announcements">Закрыть</button>' +
+						'<button type="button" class="btn-outline-warm js-close-announcements">Закрыть</button>' +
 					'</div>' +
 				'</div>';
 			document.body.appendChild(modal);
@@ -2456,21 +2468,21 @@
 			nextBtn = modal.querySelector('.announcements-arrow.is-next');
 			dotButtons = Array.from(modal.querySelectorAll('[data-slide-dot]'));
 
-			modal.querySelector('.announcements-close-btn').addEventListener('click', () => close(false));
+			modal.querySelector('.announcements-close-btn').addEventListener('click', close);
 			modal.querySelector('.js-close-announcements').addEventListener('click', () => {
 				// Clicking explicit "Закрыть" after opening manually or on the last slide marks current slide read
 				if (openedManually || currentIndex === list.length - 1) {
 					markItemRead(list[currentIndex]);
 				}
-				close(false);
+				close();
 			});
 			modal.addEventListener('click', (e) => {
-				if (e.target === modal) close(false);
+				if (e.target === modal) close();
 			});
 			modal.querySelectorAll('.announcement-link').forEach((link) => {
 				link.addEventListener('click', () => {
 					markItemRead(list[currentIndex]);
-					close(false);
+					close();
 				});
 			});
 
@@ -2556,12 +2568,13 @@
 
 		const open = (trigger) => {
 			ensureModal();
+			closeMobileNavIfOpen();
 			openedManually = Boolean(trigger);
 			lastTrigger = trigger || null;
 			const firstUnreadIdx = list.findIndex((item) => !isRead(item));
 			currentIndex = firstUnreadIdx >= 0 ? firstUnreadIdx : 0;
-			document.body.classList.add('modal-open');
 			modal.classList.add('is-open');
+			syncBodyModalLock();
 			goTo(currentIndex, false);
 			const closeBtn = modal.querySelector('.announcements-close-btn');
 			if (closeBtn) {
@@ -2573,9 +2586,7 @@
 			clearReadTimer();
 			if (!modal || !modal.classList.contains('is-open')) return;
 			modal.classList.remove('is-open');
-			if (!document.querySelector('.search-modal.is-open, .media-modal.is-open')) {
-				document.body.classList.remove('modal-open');
-			}
+			syncBodyModalLock();
 			if (lastTrigger && typeof lastTrigger.focus === 'function') {
 				lastTrigger.focus();
 			}
@@ -2589,6 +2600,7 @@
 
 		document.addEventListener('keydown', (e) => {
 			if (!modal || !modal.classList.contains('is-open')) return;
+			if (document.querySelector('.search-modal.is-open')) return;
 			if (e.key === 'Escape') {
 				close();
 			} else if (list.length > 1 && e.key === 'ArrowLeft') {

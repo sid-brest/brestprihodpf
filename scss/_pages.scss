@@ -1994,6 +1994,9 @@ mark.page-search-hit.is-current {
 	background: rgba(255, 255, 255, .1);
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
+	&:empty {
+		visibility: hidden;
+	}
 }
 
 .media-modal-close {
@@ -2602,6 +2605,17 @@ body.modal-open {
 	}
 }
 
+.event-card-media img[src*="i.ytimg.com"],
+.gallery-card-media img[src*="i.ytimg.com"] {
+	object-position: center center;
+	transform: scale(1.18);
+}
+
+.event-card:hover .event-card-media img[src*="i.ytimg.com"],
+.gallery-card:hover .gallery-card-media img[src*="i.ytimg.com"] {
+	transform: scale(1.23);
+}
+
 .announcements-footer {
 	display: flex;
 	align-items: center;
@@ -2616,7 +2630,7 @@ body.modal-open {
 	@media screen and (max-width: $screen-sm - 1) {
 		padding: 10px 16px;
 	}
-	.btn-outline-parish {
+	.btn-outline-warm {
 		padding: 8px 20px;
 		font-size: 14px;
 		flex: 0 0 auto;
@@ -2756,4 +2770,10 @@ body.modal-open {
 body.modal-open .back-to-top-btn {
 	opacity: 0;
 	pointer-events: none;
+}
+
+@media screen and (max-width: $screen-sm - 1) {
+	body.has-search-jump .back-to-top-btn {
+		bottom: 70px;
+	}
 }

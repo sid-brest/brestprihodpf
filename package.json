@@ -2,7 +2,7 @@
   "name": "brestprihodpf",
   "version": "3.0.0",
   "private": true,
-  "description": "Static one-page site of the parish of Sts. Peter and Fevronia of Murom, Brest",
+  "description": "Static multi-page site of the parish of Sts. Peter and Fevronia of Murom, Brest",
   "scripts": {
     "build": "npm run build:css && npm run build:js",
     "build:css": "sass --no-source-map --style=compressed scss/style.scss css/style.min.css",
