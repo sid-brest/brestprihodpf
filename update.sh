@@ -27,4 +27,5 @@ rm -rf "$WEBROOT/schedule" "$WEBROOT/scss" "$WEBROOT/css/vendor" "$WEBROOT/css/d
        "$WEBROOT/fonts/icomoon" "$WEBROOT/fonts/icomoon demo" "$WEBROOT/gulpfile.js" "$WEBROOT/package.json" "$WEBROOT/README.txt" \
        "$WEBROOT/css/vendor.min.css" "$WEBROOT/css/styles-merged.css" "$WEBROOT/css/styles-merged.css.map" "$WEBROOT/css/style.css" \
        "$WEBROOT/js/vendor.min.js" "$WEBROOT/js/scripts.js" "$WEBROOT/js/scripts.min.js" "$WEBROOT/js/custom.js" "$WEBROOT/img/favicon.svg" \
-       "$WEBROOT/fonts/icomoon/icomoon.eot" "$WEBROOT/fonts/icomoon/icomoon.svg" "$WEBROOT/fonts/icomoon/icomoon.ttf" "$WEBROOT/fonts/icomoon/icomoon.woff"
+       "$WEBROOT/fonts/icomoon/icomoon.eot" "$WEBROOT/fonts/icomoon/icomoon.svg" "$WEBROOT/fonts/icomoon/icomoon.ttf" "$WEBROOT/fonts/icomoon/icomoon.woff" \
+       "$WEBROOT/img"/img_square_*.webp

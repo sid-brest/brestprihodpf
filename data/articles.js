@@ -215,7 +215,7 @@ window.PARISH_ARTICLES = [
       },
       {
         type: 'image',
-        src: 'img/img_square_21.webp',
+        src: 'img/articles/den-materi.webp',
         alt: 'Праздничный утренник ко Дню матери и Покрову в приходе',
         caption: 'Праздничное поздравление мам в нашем приходе в дни Покрова Пресвятой Богородицы'
       },
@@ -241,8 +241,8 @@ window.PARISH_ARTICLES = [
     title: 'Святые благоверные Пётр и Феврония Муромские: путь любви, верности и терпения',
     excerpt:
       'Почему история древних муромских князей остаётся живым ориентиром для современной семьи и чему их житие учит супругов сегодня.',
-    cover: 'img/img_1.webp',
-    coverThumb: 'img/img_1-480.webp',
+    cover: 'img/articles/petr-fevroniya.webp',
+    coverThumb: 'img/articles/petr-fevroniya-thumb.webp',
     coverAlt: 'Икона святых благоверных князя Петра и княгини Февронии Муромских',
     coverCaption: 'Святые благоверные князь Пётр и княгиня Феврония — небесные покровители нашего прихода',
     content: [
@@ -273,7 +273,7 @@ window.PARISH_ARTICLES = [
       },
       {
         type: 'image',
-        src: 'img/img_square_8.webp',
+        src: 'img/articles/den-semi.webp',
         alt: 'Празднование Дня семьи в приходе',
         caption: 'Празднование Дня семьи в нашем приходе — добрая традиция общины'
       },
@@ -327,7 +327,7 @@ window.PARISH_ARTICLES = [
       },
       {
         type: 'image',
-        src: 'img/img_square_12.webp',
+        src: 'img/articles/iverskaya-feast.webp',
         alt: 'Праздничное богослужение в день Иверской иконы Божией Матери',
         caption: 'Престольный праздник в храме Иверской иконы Божией Матери'
       },
@@ -349,8 +349,8 @@ window.PARISH_ARTICLES = [
     title: 'Православное воспитание детей: сила личного примера и родительской молитвы',
     excerpt:
       'О чём предупреждают святые отцы и современные пастыри: почему дети учатся вере не из нотаций, а из атмосферы любви, искренности и чистоты речи в доме.',
-    cover: 'img/img_square_14.webp',
-    coverThumb: 'img/img_square_14-400.webp',
+    cover: 'img/articles/voskresnaya-shkola.webp',
+    coverThumb: 'img/articles/voskresnaya-shkola-thumb.webp',
     coverAlt: 'Воскресная школа прихода',
     coverCaption: 'Занятия в воскресной школе помогают детям прикоснуться к живой церковной традиции',
     content: [
@@ -386,7 +386,7 @@ window.PARISH_ARTICLES = [
       },
       {
         type: 'image',
-        src: 'img/img_square_23.webp',
+        src: 'img/articles/beseda.webp',
         alt: 'Беседа с детьми о чистоте речи в приходе',
         caption: 'Живые беседы со священником помогают детям находить ответы на важные вопросы'
       },
@@ -408,8 +408,8 @@ window.PARISH_ARTICLES = [
     title: 'Святитель Спиридон Тримифунтский и преподобный Гавриил Самтаврийский: уроки живой веры',
     excerpt:
       'Два великих угодника Божиих из разных эпох, которых объединяет удивительная простота сердца, действенная любовь и скорая помощь людям.',
-    cover: 'img/spiridon.webp',
-    coverThumb: 'img/spiridon.webp',
+    cover: 'img/articles/spiridon.webp',
+    coverThumb: 'img/articles/spiridon.webp',
     coverAlt: 'Икона святителя Спиридона Тримифунтского',
     coverCaption: 'Святитель Спиридон Тримифунтский — скорый помощник в житейских нуждах и образец христианской простоты',
     content: [
@@ -427,7 +427,7 @@ window.PARISH_ARTICLES = [
       },
       {
         type: 'image',
-        src: 'img/gavriil.webp',
+        src: 'img/articles/gavriil.webp',
         alt: 'Икона преподобного Гавриила Самтаврийского',
         caption: 'Преподобный Гавриил Самтаврийский — исповедник и старец XX века'
       },
@@ -552,7 +552,7 @@ window.PARISH_ARTICLES = [
       },
       {
         type: 'image',
-        src: 'img/hero_bg_6-1400.webp',
+        src: 'img/articles/svechi.webp',
         alt: 'Подсвечник и молитвенная атмосфера в храме',
         caption: 'Если у вас возникают вопросы о подготовке к Таинствам, всегда можно подойти и поговорить со священником в храме'
       },

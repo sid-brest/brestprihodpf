@@ -1026,7 +1026,7 @@
 	};
 
 	const isPortraitPath = (src) =>
-		/(?:img_1|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+)?\.webp|img\/articles\/(?:iverskaya|nikolaj|pokrov|rozhdestvo|prichastie)\.jpg/i.test(
+		/(?:img_1|petr-fevroniya|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+|-thumb)?\.webp|img\/articles\/(?:iverskaya|nikolaj|pokrov|rozhdestvo|prichastie)\.jpg/i.test(
 			src || ''
 		);
 
@@ -1282,7 +1282,6 @@
 										'<div class="gallery-card-media is-video">' +
 											`<img src="${escapeHtml(poster)}" alt="${escapeHtml(v.title)}" loading="lazy" decoding="async" />` +
 											`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
-											`<div class="media-badges"><span class="media-badge">${SVG.video}${escapeHtml(v.duration || 'Видео')}</span></div>` +
 										'</div>' +
 										'<div class="gallery-card-body">' +
 											'<div class="gallery-card-meta"><span>Просмотр на сайте</span></div>' +
@@ -1410,7 +1409,6 @@
 										'<div class="gallery-card-media is-video">' +
 											`<img src="${escapeHtml(poster)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
 											`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
-											`<div class="media-badges"><span class="media-badge">${SVG.video}${escapeHtml(item.duration || 'Видео')}</span></div>` +
 										'</div>' +
 										'<div class="gallery-card-body">' +
 											`<div class="gallery-card-meta"><span>${escapeHtml(item.date || 'Видео')}</span></div>` +

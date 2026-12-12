@@ -8,8 +8,8 @@
  *     album: 'Храм и святыни', // или 'Приходская жизнь', 'Богослужения', 'История'
  *     title: 'Название фотографии',
  *     date: '2026',
- *     src: 'img/my-photo.webp',
- *     thumb: 'img/my-photo-400.webp', // необязательно, иначе используется src
+ *     src: 'img/gallery/my-photo.webp',
+ *     thumb: 'img/gallery/my-photo-thumb.webp', // необязательно, иначе используется src
  *     caption: 'Подробная подпись в модальном окне'
  *   }
  *
@@ -21,7 +21,7 @@
  *     title: 'Название видео',
  *     date: '2026',
  *     youtube: 'https://www.youtube.com/watch?v=XXXXXXXXXXX', // подходит любая ссылка YouTube или ID
- *     poster: 'img/hero_bg_1-1400.webp', // обложка (если не указать — подгрузится превью YouTube)
+ *     poster: 'img/gallery/video-poster.webp', // обложка (если не указать — подгрузится превью YouTube)
  *     duration: '04:15',
  *     caption: 'Краткое описание видеоролика'
  *   }
@@ -39,7 +39,7 @@ window.PARISH_GALLERY = [
     recentViews: 78,
     demo: true,
     youtube: '', // Вставьте ссылку с YouTube-канала прихода (работают и видео «Доступ по ссылке» / Unlisted)
-    poster: 'img/hero_bg_1-1400.webp',
+    poster: 'img/gallery/video-hram.webp',
     duration: 'Видео',
     caption: 'Тестовый ролик-заглушка. Как только видео на YouTube-канале прихода откроют, достаточно вставить ссылку в data/gallery.js — плеер сразу переключится на YouTube.'
   },
@@ -55,7 +55,7 @@ window.PARISH_GALLERY = [
     recentViews: 84,
     demo: true,
     youtube: '',
-    poster: 'img/hero_bg_5-1400.webp',
+    poster: 'img/gallery/video-prazdnik.webp',
     duration: 'Видео',
     caption: 'Тестовый ролик-заглушка: демонстрирует работу встроенного видеоплеера в модальном окне без ухода на сторонние сайты.'
   },
@@ -71,7 +71,7 @@ window.PARISH_GALLERY = [
     recentViews: 56,
     demo: true,
     youtube: '',
-    poster: 'img/hero_bg_7-1400.webp',
+    poster: 'img/gallery/video-shkola.webp',
     duration: 'Видео',
     caption: 'Тестовый ролик-заглушка для согласования дизайна галереи с заказчиком.'
   },
@@ -85,8 +85,8 @@ window.PARISH_GALLERY = [
     views: 834,
     uniqueViews: 648,
     recentViews: 72,
-    src: 'img/hero_bg_1-1400.webp',
-    thumb: 'img/hero_bg_1-760.webp',
+    src: 'img/gallery/hram-1.webp',
+    thumb: 'img/gallery/hram-1-thumb.webp',
     caption: 'Малый храм прихода святых благоверных Петра и Февронии Муромских в микрорайоне Южный г. Бреста.'
   },
   {
@@ -99,8 +99,8 @@ window.PARISH_GALLERY = [
     views: 618,
     uniqueViews: 472,
     recentViews: 41,
-    src: 'img/hero_bg_2-1400.webp',
-    thumb: 'img/hero_bg_2-760.webp',
+    src: 'img/gallery/hram-2.webp',
+    thumb: 'img/gallery/hram-2-thumb.webp',
     caption: 'Освящён архиепископом Брестским и Кобринским Иоанном 7 декабря 2017 года.'
   },
   {
@@ -113,8 +113,8 @@ window.PARISH_GALLERY = [
     views: 576,
     uniqueViews: 441,
     recentViews: 38,
-    src: 'img/hero_bg_3-1400.webp',
-    thumb: 'img/hero_bg_3-760.webp',
+    src: 'img/gallery/hram-3.webp',
+    thumb: 'img/gallery/hram-3-thumb.webp',
     caption: 'Храм открыт для молитвы в богослужебные и будние дни.'
   },
   {
@@ -127,8 +127,8 @@ window.PARISH_GALLERY = [
     views: 942,
     uniqueViews: 728,
     recentViews: 86,
-    src: 'img/img_1.webp',
-    thumb: 'img/img_1-480.webp',
+    src: 'img/gallery/ikona-petr-fevroniya.webp',
+    thumb: 'img/gallery/ikona-petr-fevroniya-thumb.webp',
     caption: 'Покровители семьи, любви и верности. С июля 2014 года в приходе пребывает ковчег с частицами их святых мощей.'
   },
   {
@@ -141,8 +141,8 @@ window.PARISH_GALLERY = [
     views: 688,
     uniqueViews: 534,
     recentViews: 49,
-    src: 'img/img_square_12.webp',
-    thumb: 'img/img_square_12-400.webp',
+    src: 'img/gallery/iverskaya-prazdnik.webp',
+    thumb: 'img/gallery/iverskaya-prazdnik-thumb.webp',
     caption: 'Праздничное богослужение перед списком Иверской иконы Божией Матери со Святой Горы Афон.'
   },
   {
@@ -155,8 +155,8 @@ window.PARISH_GALLERY = [
     views: 462,
     uniqueViews: 358,
     recentViews: 24,
-    src: 'img/img_square_11.webp',
-    thumb: 'img/img_square_11-400.webp',
+    src: 'img/gallery/verbnoe.webp',
+    thumb: 'img/gallery/verbnoe-thumb.webp',
     caption: 'Вход Господень в Иерусалим — освящение вербы в нашем приходе.'
   },
   {
@@ -169,8 +169,8 @@ window.PARISH_GALLERY = [
     views: 384,
     uniqueViews: 296,
     recentViews: 18,
-    src: 'img/img_square_9.webp',
-    thumb: 'img/img_square_9-400.webp',
+    src: 'img/gallery/mironosicy.webp',
+    thumb: 'img/gallery/mironosicy-thumb.webp',
     caption: 'Пасхальная радость и поздравление прихожанок после Литургии.'
   },
   {
@@ -183,8 +183,8 @@ window.PARISH_GALLERY = [
     views: 548,
     uniqueViews: 424,
     recentViews: 62,
-    src: 'img/img_square_23.webp',
-    thumb: 'img/img_square_23-400.webp',
+    src: 'img/gallery/beseda-2026.webp',
+    thumb: 'img/gallery/beseda-2026-thumb.webp',
     caption: 'Духовно-нравственная встреча с воспитанниками и родителями.'
   },
   {
@@ -197,8 +197,8 @@ window.PARISH_GALLERY = [
     views: 712,
     uniqueViews: 552,
     recentViews: 54,
-    src: 'img/img_square_22.webp',
-    thumb: 'img/img_square_22-400.webp',
+    src: 'img/gallery/rozhdestvo-2023.webp',
+    thumb: 'img/gallery/rozhdestvo-2023-thumb.webp',
     caption: 'Праздничное выступление воспитанников воскресной школы.'
   },
   {
@@ -211,8 +211,8 @@ window.PARISH_GALLERY = [
     views: 528,
     uniqueViews: 406,
     recentViews: 33,
-    src: 'img/img_square_16.webp',
-    thumb: 'img/img_square_16-400.webp',
+    src: 'img/gallery/palomnichestvo.webp',
+    thumb: 'img/gallery/palomnichestvo-thumb.webp',
     caption: 'Прихожане в паломничестве по святым местам Беларуси.'
   },
   {
@@ -225,8 +225,8 @@ window.PARISH_GALLERY = [
     views: 478,
     uniqueViews: 368,
     recentViews: 29,
-    src: 'img/img_square_14.webp',
-    thumb: 'img/img_square_14-400.webp',
+    src: 'img/gallery/voskresnaya-shkola.webp',
+    thumb: 'img/gallery/voskresnaya-shkola-thumb.webp',
     caption: 'Занятия и совместные мероприятия детей прихода.'
   },
   {
@@ -239,8 +239,8 @@ window.PARISH_GALLERY = [
     views: 396,
     uniqueViews: 308,
     recentViews: 21,
-    src: 'img/img_square_13.webp',
-    thumb: 'img/img_square_13-400.webp',
+    src: 'img/gallery/sestrichestvo.webp',
+    thumb: 'img/gallery/sestrichestvo-thumb.webp',
     caption: 'Сёстры милосердия прихода храма святых Петра и Февронии.'
   },
   {
@@ -253,8 +253,8 @@ window.PARISH_GALLERY = [
     views: 514,
     uniqueViews: 394,
     recentViews: 27,
-    src: 'img/img_square_2.webp',
-    thumb: 'img/img_square_2-400.webp',
+    src: 'img/gallery/history-zakladka.webp',
+    thumb: 'img/gallery/history-zakladka-thumb.webp',
     caption: 'Начало строительства первого малого храма прихода в микрорайоне Южный.'
   },
   {
@@ -267,8 +267,8 @@ window.PARISH_GALLERY = [
     views: 492,
     uniqueViews: 381,
     recentViews: 25,
-    src: 'img/img_square_1.webp',
-    thumb: 'img/img_square_1-400.webp',
+    src: 'img/gallery/history-palatka.webp',
+    thumb: 'img/gallery/history-palatka-thumb.webp',
     caption: 'Три года прихожане собирались на молитву во временном храме-палатке.'
   },
   {
@@ -281,8 +281,8 @@ window.PARISH_GALLERY = [
     views: 468,
     uniqueViews: 362,
     recentViews: 22,
-    src: 'img/img_square_3.webp',
-    thumb: 'img/img_square_3-400.webp',
+    src: 'img/gallery/history-stroitelstvo.webp',
+    thumb: 'img/gallery/history-stroitelstvo-thumb.webp',
     caption: 'Строительство храма в честь Иверской иконы Божией Матери велось всем миром.'
   }
 ];

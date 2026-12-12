@@ -25,8 +25,8 @@ window.PARISH_EVENTS = [
     title: 'Беседа с детьми: «Я и моя семья без сквернословия»',
     excerpt:
       'Встреча священнослужителя с воспитанниками и родителями о чистоте речи, уважении в семье и силе доброго слова.',
-    image: 'img/img_square_23.webp',
-    thumb: 'img/img_square_23-400.webp',
+    image: 'img/events/img_square_23.webp',
+    thumb: 'img/events/img_square_23-400.webp',
     alt: 'Беседа с детьми «Я и моя семья без сквернословия», октябрь 2026',
     featured: true,
     description: [
@@ -40,26 +40,26 @@ window.PARISH_EVENTS = [
     },
     photos: [
       {
-        src: 'img/img_square_23.webp',
-        thumb: 'img/img_square_23-400.webp',
+        src: 'img/events/img_square_23.webp',
+        thumb: 'img/events/img_square_23-400.webp',
         alt: 'Беседа с детьми о чистоте речи',
         caption: 'Открытая беседа с ребятами о культуре речи и уважении к близким'
       },
       {
-        src: 'img/img_square_14.webp',
-        thumb: 'img/img_square_14-400.webp',
+        src: 'img/events/img_square_14.webp',
+        thumb: 'img/events/img_square_14-400.webp',
         alt: 'Занятия в воскресной школе прихода',
         caption: 'Воспитанники воскресной школы прихода'
       },
       {
-        src: 'img/img_square_18.webp',
-        thumb: 'img/img_square_18-400.webp',
+        src: 'img/events/img_square_18.webp',
+        thumb: 'img/events/img_square_18-400.webp',
         alt: 'Урок нравственности для детей',
         caption: 'Творческая часть и обсуждение семейных традиций'
       },
       {
-        src: 'img/img_square_20.webp',
-        thumb: 'img/img_square_20-400.webp',
+        src: 'img/events/img_square_20.webp',
+        thumb: 'img/events/img_square_20-400.webp',
         alt: 'Выставка православной литературы',
         caption: 'Книги о семье и добром слове из приходской библиотеки'
       }
@@ -69,7 +69,7 @@ window.PARISH_EVENTS = [
         title: 'Видеорепортаж: беседа с детьми «Я и моя семья без сквернословия»',
         demo: true,
         youtube: '', // Вставьте ссылку YouTube (подойдёт даже видео с доступом по ссылке), когда ролик появится на канале прихода
-        poster: 'img/img_square_23.webp',
+        poster: 'img/events/img_square_23.webp',
         duration: 'Видео',
         caption: 'Тестовый ролик-заглушка для демонстрации просмотра видео в модальном окне внутри сайта.'
       }
@@ -87,8 +87,8 @@ window.PARISH_EVENTS = [
     title: 'Утренник, посвящённый Рождеству Христову',
     excerpt:
       'Праздничное выступление воспитанников воскресной школы с колядками, стихами, театральной постановкой и рождественскими подарками.',
-    image: 'img/img_square_22.webp',
-    thumb: 'img/img_square_22-400.webp',
+    image: 'img/events/img_square_22.webp',
+    thumb: 'img/events/img_square_22-400.webp',
     alt: 'Утренник, посвящённый Рождеству Христову, январь 2023',
     description: [
       'В светлые рождественские дни в нашем приходе состоялся традиционный детский утренник, подготовленный преподавателями и воспитанниками воскресной школы.',
@@ -97,20 +97,20 @@ window.PARISH_EVENTS = [
     ],
     photos: [
       {
-        src: 'img/img_square_22.webp',
-        thumb: 'img/img_square_22-400.webp',
+        src: 'img/events/img_square_22.webp',
+        thumb: 'img/events/img_square_22-400.webp',
         alt: 'Рождественский утренник в приходе',
         caption: 'Общее фото участников рождественского праздника'
       },
       {
-        src: 'img/img_square_21.webp',
-        thumb: 'img/img_square_21-400.webp',
+        src: 'img/events/img_square_21.webp',
+        thumb: 'img/events/img_square_21-400.webp',
         alt: 'Выступление детей на празднике',
         caption: 'Праздничные выступления воспитанников воскресной школы'
       },
       {
-        src: 'img/hero_bg_2-1400.webp',
-        thumb: 'img/hero_bg_2-760.webp',
+        src: 'img/events/hram-2.webp',
+        thumb: 'img/events/hram-2-thumb.webp',
         alt: 'Храм Иверской иконы Божией Матери',
         caption: 'Наш храм в праздничные дни'
       }
@@ -120,7 +120,7 @@ window.PARISH_EVENTS = [
         title: 'Видео с рождественского утренника воскресной школы',
         demo: true,
         youtube: '', // Вставьте ссылку YouTube, когда ролик будет опубликован на канале прихода
-        poster: 'img/img_square_22.webp',
+        poster: 'img/events/img_square_22.webp',
         duration: 'Видео',
         caption: 'Тестовый ролик-заглушка: просмотр происходит в модальном окне без перехода на YouTube.'
       }
@@ -138,8 +138,8 @@ window.PARISH_EVENTS = [
     title: 'Утренник, посвящённый Дню матери',
     excerpt:
       'Трогательный праздник для мам и бабушек, приуроченный к празднику Покрова Пресвятой Богородицы и Дню матери.',
-    image: 'img/img_square_21.webp',
-    thumb: 'img/img_square_21-400.webp',
+    image: 'img/events/img_square_21.webp',
+    thumb: 'img/events/img_square_21-400.webp',
     alt: 'Утренник, посвящённый Дню матери, октябрь 2022',
     description: [
       'В день празднования Покрова Пресвятой Богородицы и Дня матери дети воскресной школы подготовили концерт в знак благодарности своим мамам и бабушкам.',
@@ -147,14 +147,14 @@ window.PARISH_EVENTS = [
     ],
     photos: [
       {
-        src: 'img/img_square_21.webp',
-        thumb: 'img/img_square_21-400.webp',
+        src: 'img/events/img_square_21.webp',
+        thumb: 'img/events/img_square_21-400.webp',
         alt: 'Утренник ко Дню матери',
         caption: 'Поздравление мам после праздничного богослужения'
       },
       {
-        src: 'img/img_square_18.webp',
-        thumb: 'img/img_square_18-400.webp',
+        src: 'img/events/img_square_18.webp',
+        thumb: 'img/events/img_square_18-400.webp',
         alt: 'Урок нравственности ко Дню матери',
         caption: 'Тематическая встреча с детьми'
       }
@@ -172,8 +172,8 @@ window.PARISH_EVENTS = [
     title: 'Выставка православной книги на празднование Покрова Пресвятой Богородицы и Дня матери',
     excerpt:
       'Книжная экспозиция духовной литературы о семье, материнстве, воспитании детей и житиях святых.',
-    image: 'img/img_square_20.webp',
-    thumb: 'img/img_square_20-400.webp',
+    image: 'img/events/img_square_20.webp',
+    thumb: 'img/events/img_square_20-400.webp',
     alt: 'Выставка православной книги на Покров и День матери, октябрь 2022',
     description: [
       'К празднику Покрова Пресвятой Богородицы и Дню матери при поддержке прихода была организована тематическая выставка православной книги.',
@@ -181,14 +181,14 @@ window.PARISH_EVENTS = [
     ],
     photos: [
       {
-        src: 'img/img_square_20.webp',
-        thumb: 'img/img_square_20-400.webp',
+        src: 'img/events/img_square_20.webp',
+        thumb: 'img/events/img_square_20-400.webp',
         alt: 'Выставка православной книги',
         caption: 'Стенд с духовной литературой для всей семьи'
       },
       {
-        src: 'img/img_square_7.webp',
-        thumb: 'img/img_square_7-400.webp',
+        src: 'img/events/img_square_7.webp',
+        thumb: 'img/events/img_square_7-400.webp',
         alt: 'Духовная литература в библиотеке',
         caption: 'Книги, переданные приходом в библиотечный фонд'
       }
@@ -206,8 +206,8 @@ window.PARISH_EVENTS = [
     title: 'День матери. Урок нравственности',
     excerpt:
       'Духовно-нравственная беседа со школьниками о почитании родителей, благодарности и заботе о близких.',
-    image: 'img/img_square_18.webp',
-    thumb: 'img/img_square_18-400.webp',
+    image: 'img/events/img_square_18.webp',
+    thumb: 'img/events/img_square_18-400.webp',
     alt: 'День матери: урок нравственности, октябрь 2022',
     description: [
       'В октябре 2022 года клирики прихода провели урок нравственности, посвящённый Дню матери и празднику Покрова Пресвятой Богородицы.',
@@ -226,8 +226,8 @@ window.PARISH_EVENTS = [
     title: 'День части в 111-й гвардейской артиллерийской бригаде',
     excerpt:
       'Участие духовенства прихода в торжественном мероприятии 111-й гвардейской артиллерийской бригады и молебен о воинах.',
-    image: 'img/img_square_19.webp',
-    thumb: 'img/img_square_19-400.webp',
+    image: 'img/events/img_square_19.webp',
+    thumb: 'img/events/img_square_19-400.webp',
     alt: 'День части в 111-й гвардейской артиллерийской бригаде, октябрь 2022',
     description: [
       'В октябре 2022 года духовенство прихода приняло участие в торжествах по случаю Дня части в 111-й гвардейской артиллерийской бригаде в Бресте.',
@@ -246,8 +246,8 @@ window.PARISH_EVENTS = [
     title: 'Паломническая поездка к православным святыням г. Минска',
     excerpt:
       'Прихожане посетили Свято-Духов кафедральный собор, Свято-Елисаветинский монастырь и главные храмы столицы.',
-    image: 'img/img_square_16.webp',
-    thumb: 'img/img_square_16-400.webp',
+    image: 'img/events/img_square_16.webp',
+    thumb: 'img/events/img_square_16-400.webp',
     alt: 'Паломническая поездка к православным святыням Минска, сентябрь 2022',
     description: [
       'В сентябре 2022 года состоялась паломническая поездка прихожан нашего храма к православным святыням города Минска.',
@@ -256,14 +256,14 @@ window.PARISH_EVENTS = [
     ],
     photos: [
       {
-        src: 'img/img_square_16.webp',
-        thumb: 'img/img_square_16-400.webp',
+        src: 'img/events/img_square_16.webp',
+        thumb: 'img/events/img_square_16-400.webp',
         alt: 'Паломники у храма в Минске',
         caption: 'Прихожане на паломнической экскурсии в Минске'
       },
       {
-        src: 'img/img_square_17.webp',
-        thumb: 'img/img_square_17-400.webp',
+        src: 'img/events/img_square_17.webp',
+        thumb: 'img/events/img_square_17-400.webp',
         alt: 'Общая фотография паломнической группы',
         caption: 'Общее фото паломнической группы у святынь столицы'
       }
@@ -273,7 +273,7 @@ window.PARISH_EVENTS = [
         title: 'Видеоотчёт: паломническая поездка к святыням Минска',
         demo: true,
         youtube: '', // Вставьте ссылку YouTube, когда ролик будет опубликован на канале прихода
-        poster: 'img/img_square_16.webp',
+        poster: 'img/events/img_square_16.webp',
         duration: 'Видео',
         caption: 'Тестовый ролик-заглушка: демонстрация воспроизведения видео прямо на странице события.'
       }
@@ -291,8 +291,8 @@ window.PARISH_EVENTS = [
     title: 'Братство прихода',
     excerpt:
       'Приходское братство объединяет мужчин прихода для помощи в строительстве, благоустройстве территории и добрых делах.',
-    image: 'img/img_square_15.webp',
-    thumb: 'img/img_square_15-400.webp',
+    image: 'img/events/img_square_15.webp',
+    thumb: 'img/events/img_square_15-400.webp',
     alt: 'Братство прихода, сентябрь 2022',
     description: [
       'В приходе активно действует православное братство, объединяющее неравнодушных прихожан, готовых потрудиться во славу Божию.',
@@ -311,8 +311,8 @@ window.PARISH_EVENTS = [
     title: 'Открытие нового учебного года в воскресной школе',
     excerpt:
       'Молебен на начало учения, знакомство новых воспитанников с педагогами и первые занятия по Закону Божию и творчеству.',
-    image: 'img/img_square_14.webp',
-    thumb: 'img/img_square_14-400.webp',
+    image: 'img/events/img_square_14.webp',
+    thumb: 'img/events/img_square_14-400.webp',
     alt: 'Воскресная школа, сентябрь 2022',
     description: [
       'В сентябре 2022 года после молебна на начало учебного года открыла свои двери воскресная школа прихода.',
@@ -331,8 +331,8 @@ window.PARISH_EVENTS = [
     title: 'Сестричество милосердия прихода',
     excerpt:
       'Служение сестёр милосердия: забота о храме, помощь нуждающимся и участие в благотворительных акциях.',
-    image: 'img/img_square_13.webp',
-    thumb: 'img/img_square_13-400.webp',
+    image: 'img/events/img_square_13.webp',
+    thumb: 'img/events/img_square_13-400.webp',
     alt: 'Сестричество прихода, май 2022',
     description: [
       'Приходское сестричество несёт тихое, но очень важное служение: поддержание благолепия в храме, помощь одиноким и пожилым прихожанам, организация благотворительных сборов и праздничных трапез.',
@@ -351,8 +351,8 @@ window.PARISH_EVENTS = [
     title: 'День жён-мироносиц',
     excerpt:
       'Праздничное пасхальное богослужение и поздравление всех православных женщин прихода с цветами и тёплыми пожеланиями.',
-    image: 'img/img_square_9.webp',
-    thumb: 'img/img_square_9-400.webp',
+    image: 'img/events/img_square_9.webp',
+    thumb: 'img/events/img_square_9-400.webp',
     alt: 'День жён-мироносиц, май 2022',
     description: [
       'В третье воскресенье по Пасхе Церковь чтит память святых жён-мироносиц — образец верности, любви и жертвенного служения Христу.',
@@ -371,8 +371,8 @@ window.PARISH_EVENTS = [
     title: 'Вход Господень в Иерусалим (Вербное воскресенье)',
     excerpt:
       'Торжественное богослужение и освящение веточек вербы в светлый двунадесятый праздник перед Страстной седмицей.',
-    image: 'img/img_square_11.webp',
-    thumb: 'img/img_square_11-400.webp',
+    image: 'img/events/img_square_11.webp',
+    thumb: 'img/events/img_square_11-400.webp',
     alt: 'Вербное воскресение, апрель 2022',
     description: [
       'В праздник Входа Господня в Иерусалим в храме Иверской иконы Божией Матери собралось множество прихожан с веточками вербы и цветами.',
@@ -391,8 +391,8 @@ window.PARISH_EVENTS = [
     title: 'Передача духовной литературы в библиотеку',
     excerpt:
       'Приход пополнил фонды городской библиотеки православными книгами по истории Церкви, духовной культуре и семейному чтению.',
-    image: 'img/img_square_7.webp',
-    thumb: 'img/img_square_7-400.webp',
+    image: 'img/events/img_square_7.webp',
+    thumb: 'img/events/img_square_7-400.webp',
     alt: 'Передача духовной литературы в библиотеку, апрель 2022',
     description: [
       'В рамках просветительского сотрудничества приход передал в библиотеку подборку православных изданий: книги Священного Писания, жития святых, труды святых отцов и иллюстрированные книги для детей.',
@@ -411,8 +411,8 @@ window.PARISH_EVENTS = [
     title: 'Празднование Дня семьи в приходе',
     excerpt:
       'Молебен у мощей святых благоверных Петра и Февронии Муромских и тёплый семейный праздник на территории храма.',
-    image: 'img/img_square_8.webp',
-    thumb: 'img/img_square_8-400.webp',
+    image: 'img/events/img_square_8.webp',
+    thumb: 'img/events/img_square_8-400.webp',
     alt: 'День Семьи, май 2021',
     description: [
       'Для нашего прихода, носящего имя святых покровителей семьи и брака Петра и Февронии Муромских, День семьи — особенный праздник.',
@@ -431,8 +431,8 @@ window.PARISH_EVENTS = [
     title: 'Духовное окормление военнослужащих',
     excerpt:
       'Встреча священнослужителя с личным составом воинской части, духовная беседа и благословение на ратный труд.',
-    image: 'img/img_square_10.webp',
-    thumb: 'img/img_square_10-400.webp',
+    image: 'img/events/img_square_10.webp',
+    thumb: 'img/events/img_square_10-400.webp',
     alt: 'Духовное окормление военных, февраль 2021',
     description: [
       'Духовенство прихода регулярно посещает воинские части Брестского гарнизона, проводя духовно-нравственные беседы с военнослужащими срочной службы и офицерами.',
@@ -451,8 +451,8 @@ window.PARISH_EVENTS = [
     title: 'Престольный праздник: День памяти Иверской иконы Божией Матери',
     excerpt:
       'Торжественная Божественная Литургия, крестный ход вокруг храма и общая молитва перед афонским списком Иверской иконы.',
-    image: 'img/img_square_12.webp',
-    thumb: 'img/img_square_12-400.webp',
+    image: 'img/events/img_square_12.webp',
+    thumb: 'img/events/img_square_12-400.webp',
     alt: 'День памяти Иверской иконы Божией Матери, октябрь 2020',
     description: [
       '26 октября наш малый храм отмечает свой престольный праздник — день памяти Иверской иконы Божией Матери, список которой со Святой Горы Афон бережно хранится в нашем приходе с 2016 года.',
@@ -460,20 +460,20 @@ window.PARISH_EVENTS = [
     ],
     photos: [
       {
-        src: 'img/img_square_12.webp',
-        thumb: 'img/img_square_12-400.webp',
+        src: 'img/events/img_square_12.webp',
+        thumb: 'img/events/img_square_12-400.webp',
         alt: 'Престольный праздник Иверской иконы Божией Матери',
         caption: 'Праздничное богослужение в день Иверской иконы Божией Матери'
       },
       {
-        src: 'img/hero_bg_1-1400.webp',
-        thumb: 'img/hero_bg_1-760.webp',
+        src: 'img/events/hram-1.webp',
+        thumb: 'img/events/hram-1-thumb.webp',
         alt: 'Храм в честь Иверской иконы Божией Матери',
         caption: 'Храм в честь Иверской иконы Божией Матери в мкр. Южный'
       },
       {
-        src: 'img/hero_bg_3-1400.webp',
-        thumb: 'img/hero_bg_3-760.webp',
+        src: 'img/events/hram-3.webp',
+        thumb: 'img/events/hram-3-thumb.webp',
         alt: 'Внутреннее убранство храма',
         caption: 'Благолепие и убранство нашего храма'
       }
