@@ -659,7 +659,7 @@ html[data-theme="dark"] .nav-icon-btn {
 }
 
 // ==========================================================================
-// Global Search Modal
+// Global Search Modal & In-Page Search Highlight
 // ==========================================================================
 .search-modal {
 	position: fixed;
@@ -668,7 +668,7 @@ html[data-theme="dark"] .nav-icon-btn {
 	display: none;
 	align-items: flex-start;
 	justify-content: center;
-	padding: 76px 16px 24px;
+	padding: 84px 16px 24px;
 	background: rgba(14, 13, 12, .72);
 	backdrop-filter: blur(6px);
 	&.is-open {
@@ -676,7 +676,7 @@ html[data-theme="dark"] .nav-icon-btn {
 		animation: fadeIn .18s ease;
 	}
 	@media screen and (max-width: $screen-sm - 1) {
-		padding-top: 24px;
+		padding: 12px 10px 16px;
 	}
 }
 
@@ -691,14 +691,21 @@ html[data-theme="dark"] .nav-icon-btn {
 	border-radius: 16px;
 	overflow: hidden;
 	box-shadow: 0 24px 60px rgba(0, 0, 0, .32);
+	@media screen and (max-width: $screen-sm - 1) {
+		max-height: calc(100dvh - 28px);
+		border-radius: 14px;
+	}
 }
 
 .search-modal-input-wrap {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 14px 18px;
-	border-bottom: 1px solid rgba(0, 0, 0, .08);
+	gap: 10px;
+	padding: 14px 16px;
+	border-bottom: 1px solid transparent;
+	.search-modal-dialog.has-results & {
+		border-bottom-color: rgba(0, 0, 0, .08);
+	}
 	.search-icon {
 		flex: 0 0 auto;
 		color: $brand-link;
@@ -710,7 +717,7 @@ html[data-theme="dark"] .nav-icon-btn {
 		background: transparent;
 		color: $brand-dark;
 		font-family: $font-primary;
-		font-size: 16px;
+		font-size: 16px; // prevents iOS Safari zoom on focus
 		line-height: 1.4;
 		&:focus {
 			outline: none;
@@ -721,8 +728,8 @@ html[data-theme="dark"] .nav-icon-btn {
 	}
 	.search-close-btn {
 		flex: 0 0 auto;
-		width: 34px;
-		height: 34px;
+		width: 36px;
+		height: 36px;
 		border-radius: 50%;
 		border: 0;
 		background: transparent;
@@ -740,15 +747,19 @@ html[data-theme="dark"] .nav-icon-btn {
 
 .search-results {
 	overflow-y: auto;
-	max-height: 62vh;
+	-webkit-overflow-scrolling: touch;
+	max-height: 60vh;
+	&:empty {
+		display: none;
+	}
+	@media screen and (max-width: $screen-sm - 1) {
+		max-height: calc(100dvh - 100px);
+	}
 }
 
 .search-result-item {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 14px;
-	padding: 13px 20px;
+	display: block;
+	padding: 14px 18px;
 	border-bottom: 1px solid rgba(0, 0, 0, .06);
 	text-decoration: none;
 	color: inherit;
@@ -761,46 +772,88 @@ html[data-theme="dark"] .nav-icon-btn {
 		background: #fbf8f3;
 		outline: none;
 	}
-	.search-result-main {
-		min-width: 0;
-		flex: 1;
-	}
 	.search-result-title {
 		display: block;
 		font-size: 15px;
 		font-weight: 600;
-		line-height: 1.35;
+		line-height: 1.38;
 		color: $brand-dark;
-		margin-bottom: 3px;
+		margin-bottom: 4px;
 	}
 	.search-result-snippet {
 		display: block;
-		font-size: 13px;
-		line-height: 1.45;
+		font-size: 13.5px;
+		line-height: 1.5;
 		color: $text-color;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.search-result-type {
-		flex: 0 0 auto;
-		margin-top: 2px;
-		padding: 3px 9px;
-		border-radius: 999px;
-		background: rgba($brand-primary, .18);
-		color: $brand-link;
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: .06em;
-		text-transform: uppercase;
 	}
 }
 
 .search-empty {
-	padding: 30px 20px;
+	padding: 26px 18px;
 	text-align: center;
 	font-size: 14px;
 	color: $text-color;
+}
+
+mark.search-hit,
+mark.page-search-hit {
+	background: rgba($brand-primary, .36);
+	color: #171615;
+	padding: 0 2px;
+	border-radius: 3px;
+}
+
+mark.page-search-hit.is-current {
+	background: $brand-primary;
+	color: #141312;
+	box-shadow: 0 0 0 2px rgba($brand-primary, .45);
+}
+
+.search-jump-bar {
+	position: fixed;
+	left: 50%;
+	bottom: 20px;
+	transform: translateX(-50%);
+	z-index: 2050;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	max-width: calc(100vw - 24px);
+	padding: 8px 12px 8px 16px;
+	border-radius: 999px;
+	background: $brand-white;
+	border: 1px solid rgba($brand-primary, .6);
+	box-shadow: 0 10px 28px rgba(0, 0, 0, .2);
+	font-size: 13px;
+	font-weight: 600;
+	color: $brand-dark;
+	.search-jump-count {
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	button {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		border: 1px solid rgba(0, 0, 0, .12);
+		background: transparent;
+		color: $brand-dark;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background .15s ease, border-color .15s ease, color .15s ease;
+		&:hover {
+			background: $brand-primary;
+			border-color: $brand-primary;
+			color: #141312;
+		}
+	}
+	@media screen and (max-width: $screen-xs) {
+		bottom: 12px;
+		padding: 7px 10px 7px 14px;
+		font-size: 12.5px;
+	}
 }
 
 .filter-secondary {

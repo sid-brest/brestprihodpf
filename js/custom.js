@@ -1660,85 +1660,298 @@
 	};
 
 	/*----------------------------------------
-		Global Site Search Modal (loupe button in navbar)
+		Auto-updating copyright year
+	----------------------------------------*/
+	const initCurrentYear = () => {
+		const year = String(Math.max(2026, new Date().getFullYear()));
+		document.querySelectorAll('.js-current-year').forEach((el) => {
+			el.textContent = year;
+		});
+	};
+
+	/*----------------------------------------
+		Search helpers (multi-term matching + highlighting)
+	----------------------------------------*/
+	const normalizeSearch = (str) =>
+		String(str || '')
+			.toLowerCase()
+			.replace(/ё/g, 'е');
+
+	const parseSearchTerms = (query) => {
+		const raw = String(query || '').trim().split(/\s+/).filter(Boolean);
+		const filtered = raw.filter((t) => t.length >= 2);
+		return filtered.length ? filtered : raw;
+	};
+
+	const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+	const buildTermsRegex = (terms) => {
+		if (!terms.length) return null;
+		const pattern = [...terms]
+			.sort((a, b) => b.length - a.length)
+			.map((t) => escapeRegex(t).replace(/[еёЕЁ]/g, '[её]'))
+			.join('|');
+		return new RegExp(`(${pattern})`, 'gi');
+	};
+
+	const highlightTextHtml = (text, terms) => {
+		const re = buildTermsRegex(terms);
+		if (!re) return escapeHtml(text);
+		return escapeHtml(text).replace(re, '<mark class="search-hit">$1</mark>');
+	};
+
+	const extractMatchingSnippet = (fullText, terms) => {
+		const clean = String(fullText || '').replace(/\s+/g, ' ').trim();
+		if (!clean) return '';
+		const norm = normalizeSearch(clean);
+		let firstIdx = -1;
+		for (const t of terms) {
+			const i = norm.indexOf(normalizeSearch(t));
+			if (i !== -1 && (firstIdx === -1 || i < firstIdx)) {
+				firstIdx = i;
+			}
+		}
+		if (firstIdx === -1) {
+			return clean.length > 150 ? `${clean.slice(0, 147)}…` : clean;
+		}
+		// Prefer the sentence containing the first matched term
+		const sentences = clean.split(/(?<=[.!?])\s+/);
+		for (const s of sentences) {
+			const sn = normalizeSearch(s);
+			if (terms.some((t) => sn.includes(normalizeSearch(t)))) {
+				if (s.length <= 185) return s;
+				break;
+			}
+		}
+		const start = Math.max(0, firstIdx - 55);
+		const end = Math.min(clean.length, firstIdx + 125);
+		return `${start > 0 ? '…' : ''}${clean.slice(start, end).trim()}${end < clean.length ? '…' : ''}`;
+	};
+
+	/*----------------------------------------
+		In-page highlight for navigated search results (?q=...)
+	----------------------------------------*/
+	let activeJumpBar = null;
+
+	const clearPageHighlights = () => {
+		document.querySelectorAll('mark.page-search-hit').forEach((mark) => {
+			const parent = mark.parentNode;
+			if (!parent) return;
+			parent.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+			parent.normalize();
+		});
+		if (activeJumpBar) {
+			activeJumpBar.remove();
+			activeJumpBar = null;
+		}
+	};
+
+	const applyPageHighlight = (query, preferredHash) => {
+		clearPageHighlights();
+		const terms = parseSearchTerms(query);
+		const re = buildTermsRegex(terms);
+		const main = document.getElementById('main-content');
+		if (!re || !main) return;
+
+		const skipTags = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'SVG']);
+		const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+			acceptNode: (node) => {
+				if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+				let p = node.parentElement;
+				while (p && p !== main) {
+					if (skipTags.has(p.tagName) || p.classList.contains('page-search-hit')) {
+						return NodeFilter.FILTER_REJECT;
+					}
+					p = p.parentElement;
+				}
+				return NodeFilter.FILTER_ACCEPT;
+			}
+		});
+
+		const textNodes = [];
+		let current;
+		while ((current = walker.nextNode())) {
+			re.lastIndex = 0;
+			if (re.test(current.nodeValue)) {
+				textNodes.push(current);
+			}
+		}
+
+		const marks = [];
+		for (const node of textNodes) {
+			const val = node.nodeValue;
+			const frag = document.createDocumentFragment();
+			let last = 0;
+			re.lastIndex = 0;
+			let m;
+			while ((m = re.exec(val)) !== null) {
+				if (m.index > last) {
+					frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+				}
+				const mark = document.createElement('mark');
+				mark.className = 'page-search-hit';
+				mark.textContent = m[0];
+				frag.appendChild(mark);
+				marks.push(mark);
+				last = m.index + m[0].length;
+				if (!m[0].length) re.lastIndex++;
+			}
+			if (last < val.length) {
+				frag.appendChild(document.createTextNode(val.slice(last)));
+			}
+			if (node.parentNode) {
+				node.parentNode.replaceChild(frag, node);
+			}
+		}
+
+		if (!marks.length) return;
+
+		// Pick first mark inside hash section if provided, otherwise first mark on page
+		let currentIdx = 0;
+		const hashId = (preferredHash || window.location.hash || '').replace(/^#/, '');
+		if (hashId) {
+			const sec = document.getElementById(hashId);
+			if (sec) {
+				const idxInSec = marks.findIndex((mk) => sec.contains(mk));
+				if (idxInSec !== -1) currentIdx = idxInSec;
+			}
+		}
+
+		const focusMark = (idx, smooth = true) => {
+			currentIdx = (idx + marks.length) % marks.length;
+			marks.forEach((mk, i) => mk.classList.toggle('is-current', i === currentIdx));
+			const target = marks[currentIdx];
+			const rect = target.getBoundingClientRect();
+			const top = Math.max(0, rect.top + window.scrollY - 120);
+			window.scrollTo({
+				top,
+				behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto'
+			});
+			if (countEl) {
+				countEl.textContent = `Найдено: ${currentIdx + 1} / ${marks.length}`;
+			}
+		};
+
+		const bar = document.createElement('div');
+		bar.className = 'search-jump-bar';
+		bar.setAttribute('role', 'status');
+		bar.innerHTML =
+			`<span class="search-jump-count">Найдено: ${currentIdx + 1} / ${marks.length}</span>` +
+			(marks.length > 1
+				? '<button type="button" class="js-hit-prev" aria-label="Предыдущее совпадение" title="Предыдущее">' +
+					'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>' +
+				  '</button>' +
+				  '<button type="button" class="js-hit-next" aria-label="Следующее совпадение" title="Следующее">' +
+					'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+				  '</button>'
+				: '') +
+			`<button type="button" class="js-hit-clear" aria-label="Убрать подсветку" title="Убрать подсветку">${SVG.close}</button>`;
+		document.body.appendChild(bar);
+		activeJumpBar = bar;
+
+		const countEl = bar.querySelector('.search-jump-count');
+		const prevBtn = bar.querySelector('.js-hit-prev');
+		const nextBtn = bar.querySelector('.js-hit-next');
+		const clearBtn = bar.querySelector('.js-hit-clear');
+
+		if (prevBtn) prevBtn.addEventListener('click', () => focusMark(currentIdx - 1));
+		if (nextBtn) nextBtn.addEventListener('click', () => focusMark(currentIdx + 1));
+		if (clearBtn) {
+			clearBtn.addEventListener('click', () => {
+				clearPageHighlights();
+				if (window.history && window.history.replaceState) {
+					const u = new URL(window.location.href);
+					u.searchParams.delete('q');
+					window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+				}
+			});
+		}
+
+		setTimeout(() => focusMark(currentIdx, true), 120);
+	};
+
+	const initSearchHighlight = () => {
+		const params = new URLSearchParams(window.location.search);
+		const q = params.get('q');
+		if (q && q.trim()) {
+			applyPageHighlight(q);
+		}
+	};
+
+	/*----------------------------------------
+		Global Site Search Modal (loupe button — clean input only, multi-word live suggestions)
 	----------------------------------------*/
 	const initGlobalSearch = () => {
 		const triggers = document.querySelectorAll('.js-open-search');
 		if (!triggers.length) return;
 
 		let modal = null;
+		let dialog = null;
 		let input = null;
 		let resultsEl = null;
 		let lastTrigger = null;
 
+		const withQueryParam = (urlStr, query) => {
+			const hashIdx = urlStr.indexOf('#');
+			const hash = hashIdx !== -1 ? urlStr.slice(hashIdx) : '';
+			const base = hashIdx !== -1 ? urlStr.slice(0, hashIdx) : urlStr;
+			const sep = base.includes('?') ? '&' : '?';
+			return `${base}${sep}q=${encodeURIComponent(query.trim())}${hash}`;
+		};
+
 		const buildIndex = () => {
 			const index = [
 				{
-					type: 'Раздел',
-					title: 'Расписание богослужений и иконная лавка',
-					snippet: 'Богослужения на неделю, часы работы иконной лавки',
-					url: 'index.html#schedule',
-					keywords: 'расписание служба литургия всенощная молебен акафист иконная лавка часы работы'
-				},
-				{
-					type: 'Раздел',
-					title: 'Духовенство прихода',
-					snippet: 'Настоятель и клирики прихода святых Петра и Февронии',
-					url: 'index.html#staff',
-					keywords: 'духовенство священники настоятель клир грибанов кивачук бычик'
-				},
-				{
-					type: 'Раздел',
 					title: 'Сведения о приходе и святыни',
-					snippet: 'Ковчег с мощами Петра и Февронии, афонская Иверская икона, иконы с Афона',
 					url: 'index.html#about',
-					keywords: 'святыни мощи икона афон всецарица николай пантелеимон о приходе'
+					text:
+						'Приход храма святых благоверных князя Петра и княгини Февронии Муромских в г. Бресте основан в микрорайоне Южный в 2011 году. ' +
+						'Ковчег с частицами мощей благоверных князя Петра и княгини Февронии Муромских из Свято-Троицкого женского монастыря г. Мурома. ' +
+						'Список Иверской иконы Божией Матери со Святой Горы Афон. Иконы Божией Матери Всецарица, святителя Николая чудотворца, великомученика и целителя Пантелеимона. ' +
+						'Вторая очередь строительства воскресная школа, третья очередь основной храм.'
 				},
 				{
-					type: 'Раздел',
-					title: 'История прихода',
-					snippet: 'Летопись основания прихода и строительства храма (2011–2026)',
-					url: 'history.html',
-					keywords: 'история прихода строительство палатка закладка освящение 2011 2013 2017'
+					title: 'Духовенство прихода',
+					url: 'index.html#staff',
+					text:
+						'Настоятель иерей Дионисий Петрович Грибанов. Клир иерей Виталий Владимирович Кивачук. Клир иерей Александр Александрович Бычик.'
 				},
 				{
-					type: 'Раздел',
-					title: 'Контакты и реквизиты',
-					snippet: 'г. Брест, ул. Рокоссовского, 1 · +375 29 221-35-60 · карта проезда',
+					title: 'Расписание богослужений и иконная лавка',
+					url: 'index.html#schedule',
+					text:
+						'Божественная Литургия, Молебен, Панихида, Воскресное всенощное бдение, Водосвятный молебен, Вечерня, Утреня, Молебен с акафистом Иверской иконе Божией Матери, Воскресная школа для взрослых. ' +
+						'Часы работы иконной лавки: в богослужебные дни 07:30 – 20:00, в остальные дни 10:00 – 18:00.'
+				},
+				{
+					title: 'Контактные данные и реквизиты',
 					url: 'index.html#contact',
-					keywords: 'контакты адрес телефон почта карта рокоссовского реквизиты унп счёт банк'
+					text:
+						'Религиозная община приход храма святых благоверных князя Петра и княгини Февронии Муромских в г. Бресте. ' +
+						'Адрес: Республика Беларусь, 224002, г. Брест, ул. Рокоссовского, 1. Телефон +375 29 221-35-60. Почта info@prihodpfbrest.by. УНП 201018840. Расчётный счёт ЗАО МТБанк.'
 				},
 				{
-					type: 'Раздел',
-					title: 'События прихода',
-					snippet: 'Новости, праздники, фотоотчёты и видеоматериалы общины',
-					url: 'events.html',
-					keywords: 'события новости праздники фотоотчёты'
-				},
-				{
-					type: 'Раздел',
-					title: 'Фото и видео галерея',
-					snippet: 'Фотографии храма, богослужений и видеосюжеты',
-					url: 'gallery.html',
-					keywords: 'галерея фото видео снимки храм'
-				},
-				{
-					type: 'Раздел',
-					title: 'Духовное чтение — православные статьи',
-					snippet: 'Статьи о святых, праздниках, семье и духовной жизни',
-					url: 'articles.html',
-					keywords: 'статьи духовное чтение православие святые посты исповедь причастие'
+					title: 'История прихода (2011–2018)',
+					url: 'history.html',
+					text:
+						'Закладка храма в честь Иверской иконы Божией Матери в мае 2013 года. Богослужения во временном храме-палатке 2013–2016. ' +
+						'Принесение мощей Петра и Февронии Муромских в июле 2014. Именные блоки и строительство храма всем миром. ' +
+						'Список Иверской иконы со Святой Горы Афон в 2016 году. Великое освящение храма архиепископом Иоанном 7 декабря 2017 года.'
 				}
 			];
+
+			// If currently on index.html, also pull live schedule text so fresh schedule updates are searchable
+			const schedEl = document.querySelector('#schedule + section .schedule-wrap');
+			if (schedEl) {
+				index[2].text += ' ' + schedEl.textContent.replace(/\s+/g, ' ').trim();
+			}
 
 			if (Array.isArray(window.PARISH_EVENTS)) {
 				for (const ev of window.PARISH_EVENTS) {
 					index.push({
-						type: 'Событие',
 						title: ev.title,
-						snippet: `${ev.date} — ${ev.excerpt}`,
 						url: `event.html?id=${encodeURIComponent(ev.id)}`,
-						keywords: `${ev.date} ${ev.excerpt} ${(ev.description || []).join(' ')}`
+						text: `${ev.date}. ${ev.excerpt} ${(ev.description || []).join(' ')} ${ev.quote ? ev.quote.text : ''}`
 					});
 				}
 			}
@@ -1749,11 +1962,9 @@
 						.map((b) => b.text || (Array.isArray(b.items) ? b.items.join(' ') : ''))
 						.join(' ');
 					index.push({
-						type: 'Статья',
 						title: art.title,
-						snippet: `${art.category} · ${art.excerpt}`,
 						url: `article.html?id=${encodeURIComponent(art.id)}`,
-						keywords: `${art.category} ${art.date} ${art.excerpt} ${bodyText}`
+						text: `${art.excerpt} ${bodyText}`
 					});
 				}
 			}
@@ -1761,11 +1972,9 @@
 			if (Array.isArray(window.PARISH_GALLERY)) {
 				for (const item of window.PARISH_GALLERY) {
 					index.push({
-						type: item.type === 'video' ? 'Видео' : 'Фото',
 						title: item.title,
-						snippet: item.caption || item.date || 'Галерея прихода',
 						url: `gallery.html#item=${encodeURIComponent(item.id)}`,
-						keywords: `${item.date || ''} ${item.album || ''} ${item.caption || ''}`
+						text: `${item.date || ''} ${item.caption || ''}`
 					});
 				}
 			}
@@ -1774,39 +1983,60 @@
 		};
 
 		const renderResults = (query) => {
-			const items = buildIndex();
-			const q = query.trim().toLowerCase();
-			let matches;
-			if (!q) {
-				matches = items.slice(0, 6);
-			} else {
-				const terms = q.split(/\s+/).filter(Boolean);
-				matches = items
-					.filter((item) => {
-						const hay = `${item.title} ${item.snippet} ${item.keywords}`.toLowerCase();
-						return terms.every((t) => hay.includes(t));
-					})
-					.slice(0, 14);
+			const trimmed = query.trim();
+			if (!trimmed) {
+				resultsEl.innerHTML = '';
+				dialog.classList.remove('has-results');
+				return;
 			}
 
+			dialog.classList.add('has-results');
+			const terms = parseSearchTerms(trimmed);
+			const items = buildIndex();
+
+			const matches = items
+				.filter((item) => {
+					const hay = normalizeSearch(`${item.title} ${item.text}`);
+					return terms.every((t) => hay.includes(normalizeSearch(t)));
+				})
+				.slice(0, 12);
+
 			if (!matches.length) {
-				resultsEl.innerHTML =
-					`<div class="search-empty">По запросу «${escapeHtml(query.trim())}» ничего не найдено.</div>`;
+				resultsEl.innerHTML = `<div class="search-empty">По запросу «${escapeHtml(trimmed)}» совпадений не найдено.</div>`;
 				return;
 			}
 
 			resultsEl.innerHTML = matches
-				.map(
-					(m) =>
-						`<a class="search-result-item" href="${escapeHtml(m.url)}">` +
-							'<span class="search-result-main">' +
-								`<span class="search-result-title">${escapeHtml(m.title)}</span>` +
-								`<span class="search-result-snippet">${escapeHtml(m.snippet)}</span>` +
-							'</span>' +
-							`<span class="search-result-type">${escapeHtml(m.type)}</span>` +
+				.map((m) => {
+					const targetUrl = withQueryParam(m.url, trimmed);
+					const snippet = extractMatchingSnippet(m.text, terms);
+					return (
+						`<a class="search-result-item" href="${escapeHtml(targetUrl)}" data-raw-url="${escapeHtml(m.url)}">` +
+							`<span class="search-result-title">${highlightTextHtml(m.title, terms)}</span>` +
+							`<span class="search-result-snippet">${highlightTextHtml(snippet, terms)}</span>` +
 						'</a>'
-				)
+					);
+				})
 				.join('');
+
+			// If clicking a result on the current page, highlight immediately without reload
+			resultsEl.querySelectorAll('.search-result-item').forEach((link) => {
+				link.addEventListener('click', (e) => {
+					const dest = new URL(link.getAttribute('href'), window.location.href);
+					const cur = new URL(window.location.href);
+					const sameDoc =
+						dest.pathname.replace(/\/$/, '/index.html') === cur.pathname.replace(/\/$/, '/index.html') &&
+						(dest.searchParams.get('id') || '') === (cur.searchParams.get('id') || '');
+					if (sameDoc) {
+						e.preventDefault();
+						close();
+						if (window.history && window.history.replaceState) {
+							window.history.replaceState(null, '', dest.pathname + dest.search + dest.hash);
+						}
+						applyPageHighlight(trimmed, dest.hash);
+					}
+				});
+			});
 		};
 
 		const ensureModal = () => {
@@ -1820,13 +2050,14 @@
 				'<div class="search-modal-dialog">' +
 					'<div class="search-modal-input-wrap">' +
 						'<svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' +
-						'<input type="search" id="global-search-input" placeholder="Поиск по всему сайту: статьи, события, расписание, фото..." autocomplete="off" />' +
+						'<input type="search" id="global-search-input" placeholder="Введите слово или несколько слов..." autocomplete="off" />' +
 						`<button type="button" class="search-close-btn" aria-label="Закрыть поиск">${SVG.close}</button>` +
 					'</div>' +
 					'<div class="search-results" id="global-search-results"></div>' +
 				'</div>';
 			document.body.appendChild(modal);
 
+			dialog = modal.querySelector('.search-modal-dialog');
 			input = modal.querySelector('#global-search-input');
 			resultsEl = modal.querySelector('#global-search-results');
 
@@ -1872,6 +2103,7 @@
 
 	const init = () => {
 		initTheme();
+		initCurrentYear();
 		initGlobalSearch();
 		initScheduleToday();
 		initScheduleShare();
@@ -1885,6 +2117,7 @@
 		initGalleryPage();
 		initArticlesPage();
 		initArticleDetailPage();
+		initSearchHighlight();
 	};
 
 	if (document.readyState === 'loading') {
