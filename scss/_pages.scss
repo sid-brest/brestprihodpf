@@ -2605,12 +2605,14 @@ body.modal-open {
 	}
 }
 
+.event-featured-media img[src*="i.ytimg.com"],
 .event-card-media img[src*="i.ytimg.com"],
 .gallery-card-media img[src*="i.ytimg.com"] {
 	object-position: center center;
 	transform: scale(1.18);
 }
 
+.event-featured-media:hover img[src*="i.ytimg.com"],
 .event-card:hover .event-card-media img[src*="i.ytimg.com"],
 .gallery-card:hover .gallery-card-media img[src*="i.ytimg.com"] {
 	transform: scale(1.23);

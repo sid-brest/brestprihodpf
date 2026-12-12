@@ -148,7 +148,7 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'stih-den-materi-2024',
-    isoDate: '2024-10-13',
+    isoDate: '2024-10-14',
     date: '14 октября 2024',
     views: 0,
     uniqueViews: 0,

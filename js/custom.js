@@ -564,6 +564,9 @@
 		return ok;
 	};
 
+	let closeSearchModal = null;
+	let closeAnnouncementsModal = null;
+
 	const syncBodyModalLock = () => {
 		const anyOpen = Boolean(
 			document.querySelector('.media-modal.is-open, .search-modal.is-open, .announcements-modal.is-open')
@@ -1233,6 +1236,8 @@
 		const stats = ViewStats.record('event', ev);
 
 		document.title = `${ev.title} — События прихода свв. Петра и Февронии, Брест`;
+		const metaDesc = document.querySelector('meta[name="description"]');
+		if (metaDesc && ev.excerpt) metaDesc.setAttribute('content', ev.excerpt);
 
 		const bcTitle = document.getElementById('breadcrumb-current');
 		if (bcTitle) bcTitle.textContent = ev.title;
@@ -1590,6 +1595,8 @@
 		const stats = ViewStats.record('article', art);
 
 		document.title = `${art.title} — Духовное чтение | Приход свв. Петра и Февронии`;
+		const metaDesc = document.querySelector('meta[name="description"]');
+		if (metaDesc && art.excerpt) metaDesc.setAttribute('content', art.excerpt);
 
 		const bcTitle = document.getElementById('breadcrumb-current');
 		if (bcTitle) bcTitle.textContent = art.title;
@@ -1921,13 +1928,14 @@
 
 		if (!marks.length) return;
 
-		// Pick first mark inside hash section if provided, otherwise first mark on page
+		// Pick first mark inside hash section (or its adjacent content section for banner headers like #staff / #schedule)
 		let currentIdx = 0;
 		const hashId = (preferredHash || window.location.hash || '').replace(/^#/, '');
 		if (hashId) {
 			const sec = document.getElementById(hashId);
 			if (sec) {
-				const idxInSec = marks.findIndex((mk) => sec.contains(mk));
+				const sibling = sec.classList.contains('probootstrap-section-bg') ? sec.nextElementSibling : null;
+				const idxInSec = marks.findIndex((mk) => sec.contains(mk) || (sibling && sibling.contains(mk)));
 				if (idxInSec !== -1) currentIdx = idxInSec;
 			}
 		}
@@ -2193,6 +2201,7 @@
 		const open = (trigger) => {
 			ensureModal();
 			closeMobileNavIfOpen();
+			if (typeof closeAnnouncementsModal === 'function') closeAnnouncementsModal();
 			lastTrigger = trigger || document.activeElement;
 			modal.classList.add('is-open');
 			syncBodyModalLock();
@@ -2209,6 +2218,7 @@
 				lastTrigger.focus();
 			}
 		};
+		closeSearchModal = close;
 
 		triggers.forEach((btn) => {
 			btn.addEventListener('click', () => open(btn));
@@ -2569,6 +2579,7 @@
 		const open = (trigger) => {
 			ensureModal();
 			closeMobileNavIfOpen();
+			if (typeof closeSearchModal === 'function') closeSearchModal();
 			openedManually = Boolean(trigger);
 			lastTrigger = trigger || null;
 			const firstUnreadIdx = list.findIndex((item) => !isRead(item));
@@ -2591,6 +2602,7 @@
 				lastTrigger.focus();
 			}
 		};
+		closeAnnouncementsModal = close;
 
 		syncBellButtons();
 
