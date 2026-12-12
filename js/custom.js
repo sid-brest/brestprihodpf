@@ -761,11 +761,12 @@
 
 			document.addEventListener('keydown', (e) => {
 				if (!modal || !modal.classList.contains('is-open')) return;
+				const canNav = items.length > 1 && items[index] && items[index].type !== 'video';
 				if (e.key === 'Escape') {
 					close();
-				} else if (e.key === 'ArrowLeft' && items.length > 1) {
+				} else if (e.key === 'ArrowLeft' && canNav) {
 					show(index - 1);
-				} else if (e.key === 'ArrowRight' && items.length > 1) {
+				} else if (e.key === 'ArrowRight' && canNav) {
 					show(index + 1);
 				}
 			});
@@ -775,7 +776,8 @@
 			}, { passive: true });
 
 			modal.addEventListener('touchend', (e) => {
-				if (touchStartX === null || !e.changedTouches.length || items.length <= 1) return;
+				const canNav = items.length > 1 && items[index] && items[index].type !== 'video';
+				if (touchStartX === null || !e.changedTouches.length || !canNav) return;
 				const dx = e.changedTouches[0].clientX - touchStartX;
 				touchStartX = null;
 				if (Math.abs(dx) > 45) {
@@ -903,14 +905,10 @@
 				stage.appendChild(img);
 			}
 
-			const hasMultiple = items.length > 1;
+			const hasMultiple = items.length > 1 && item.type !== 'video';
 			prevBtn.classList.toggle('is-hidden', !hasMultiple);
 			nextBtn.classList.toggle('is-hidden', !hasMultiple);
-			counterEl.textContent = hasMultiple
-				? `${index + 1} / ${items.length}`
-				: item.type === 'video'
-					? 'Видео'
-					: 'Фото';
+			counterEl.textContent = hasMultiple ? `${index + 1} / ${items.length}` : '';
 
 			titleEl.textContent = item.title || '';
 			titleEl.style.display = item.title ? '' : 'none';
@@ -1239,11 +1237,13 @@
 		const bcTitle = document.getElementById('breadcrumb-current');
 		if (bcTitle) bcTitle.textContent = ev.title;
 
-		const photos = Array.isArray(ev.photos) && ev.photos.length
+		const hasCustomPhotos = Array.isArray(ev.photos) && ev.photos.length > 0;
+		const photos = hasCustomPhotos
 			? ev.photos
 			: [{ src: ev.image, thumb: ev.thumb || ev.image, alt: ev.alt || ev.title, caption: ev.title }];
 
 		const videos = Array.isArray(ev.videos) ? ev.videos : [];
+		const isSingleVideoCover = !hasCustomPhotos && videos.length === 1;
 		const paragraphs = Array.isArray(ev.description) && ev.description.length
 			? ev.description
 			: [ev.excerpt];
@@ -1271,32 +1271,49 @@
 					'</section>'
 				: '';
 
-		const videosBlockHtml = videos.length
-			? '<section class="detail-subblock" aria-labelledby="event-videos-heading">' +
-					`<h2 class="detail-subblock-title" id="event-videos-heading">${SVG.video} Видеоматериалы</h2>` +
-					`<div class="detail-video-grid${videos.length === 1 ? ' is-single' : ''}">` +
-						videos
-							.map((v, idx) => {
-								const ytId = extractYouTubeId(v.youtube);
-								const poster = v.poster || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : ev.image);
-								return (
-									`<button type="button" class="gallery-card" data-event-video="${idx}" aria-label="Смотреть видео: ${escapeHtml(v.title)}">` +
-										'<div class="gallery-card-media is-video">' +
-											`<img src="${escapeHtml(poster)}" alt="${escapeHtml(v.title)}" loading="lazy" decoding="async" />` +
-											`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
-										'</div>' +
-										'<div class="gallery-card-body">' +
-											'<div class="gallery-card-meta"><span>Просмотр на сайте</span></div>' +
-											`<p class="gallery-card-title">${escapeHtml(v.title)}</p>` +
-											(v.caption ? `<p class="gallery-card-caption">${escapeHtml(v.caption)}</p>` : '') +
-										'</div>' +
-									'</button>'
-								);
-							})
-							.join('') +
-					'</div>' +
-				'</section>'
-			: '';
+		const videosBlockHtml =
+			videos.length && !isSingleVideoCover
+				? '<section class="detail-subblock" aria-labelledby="event-videos-heading">' +
+						`<h2 class="detail-subblock-title" id="event-videos-heading">${SVG.video} Видеоматериалы</h2>` +
+						`<div class="detail-video-grid${videos.length === 1 ? ' is-single' : ''}">` +
+							videos
+								.map((v, idx) => {
+									const ytId = extractYouTubeId(v.youtube);
+									const poster = v.poster || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : ev.image);
+									return (
+										`<button type="button" class="gallery-card" data-event-video="${idx}" aria-label="Смотреть видео: ${escapeHtml(v.title)}">` +
+											'<div class="gallery-card-media is-video">' +
+												`<img src="${escapeHtml(poster)}" alt="${escapeHtml(v.title)}" loading="lazy" decoding="async" />` +
+												`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
+											'</div>' +
+											'<div class="gallery-card-body">' +
+												'<div class="gallery-card-meta"><span>Просмотр на сайте</span></div>' +
+												`<p class="gallery-card-title">${escapeHtml(v.title)}</p>` +
+												(v.caption ? `<p class="gallery-card-caption">${escapeHtml(v.caption)}</p>` : '') +
+											'</div>' +
+										'</button>'
+									);
+								})
+								.join('') +
+						'</div>' +
+					'</section>'
+				: '';
+
+		const coverHtml = isSingleVideoCover
+			? '<figure class="detail-cover is-video-cover">' +
+					`<button type="button" class="detail-cover-btn" data-event-video="0" aria-label="Смотреть видео: ${escapeHtml(videos[0].title || ev.title)}">` +
+						`<img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.alt || ev.title)}" decoding="async" />` +
+						`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
+					'</button>' +
+					`<figcaption>${escapeHtml(videos[0].caption || ev.title)}</figcaption>` +
+				'</figure>'
+			: '<figure class="detail-cover">' +
+					`<button type="button" class="detail-cover-btn" data-event-photo="0" aria-label="Открыть фотографию в полном размере">` +
+						`<img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.alt || ev.title)}" decoding="async" />` +
+						`<span class="zoom-pill">${SVG.zoom} Увеличить</span>` +
+					'</button>' +
+					`<figcaption>${escapeHtml(photos[0].caption || ev.title)}</figcaption>` +
+				'</figure>';
 
 		const related = events.filter((item) => item.id !== ev.id).slice(0, 3);
 		const relatedHtml = related.length
@@ -1319,13 +1336,7 @@
 					`<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` +
 					ViewStats.renderDetailStats(stats) +
 				'</header>' +
-				'<figure class="detail-cover">' +
-					`<button type="button" class="detail-cover-btn" data-event-photo="0" aria-label="Открыть фотографию в полном размере">` +
-						`<img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.alt || ev.title)}" decoding="async" />` +
-						`<span class="zoom-pill">${SVG.zoom} Увеличить</span>` +
-					'</button>' +
-					`<figcaption>${escapeHtml(photos[0].caption || ev.title)}</figcaption>` +
-				'</figure>' +
+				coverHtml +
 				'<div class="detail-prose">' +
 					paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('') +
 					quoteHtml +
@@ -1367,7 +1378,9 @@
 		root.querySelectorAll('[data-event-video]').forEach((btn) => {
 			btn.addEventListener('click', () => {
 				const idx = Number(btn.getAttribute('data-event-video')) || 0;
-				MediaModal.open(modalVideos, idx, btn);
+				if (modalVideos[idx]) {
+					MediaModal.open([modalVideos[idx]], 0, btn);
+				}
 			});
 		});
 
@@ -1449,10 +1462,22 @@
 				render();
 			});
 
+			const openGalleryItem = (idx, trigger) => {
+				const item = sorted[idx];
+				if (!item) return;
+				if (item.type === 'video') {
+					MediaModal.open([item], 0, trigger, updateCardViewsInDom);
+				} else {
+					const photoItems = sorted.filter((entry) => entry.type !== 'video');
+					const photoIdx = Math.max(0, photoItems.indexOf(item));
+					MediaModal.open(photoItems, photoIdx, trigger, updateCardViewsInDom);
+				}
+			};
+
 			root.querySelectorAll('[data-gallery-index]').forEach((btn) => {
 				btn.addEventListener('click', () => {
 					const idx = Number(btn.getAttribute('data-gallery-index')) || 0;
-					MediaModal.open(sorted, idx, btn, updateCardViewsInDom);
+					openGalleryItem(idx, btn);
 				});
 			});
 			attachAdaptiveMedia(root);
@@ -1467,7 +1492,14 @@
 			const sorted = ViewStats.sortItems('gallery', allItems, sortMode);
 			const idx = sorted.findIndex((item) => item.id === targetId);
 			if (idx >= 0) {
-				MediaModal.open(sorted, idx, null, updateCardViewsInDom);
+				const item = sorted[idx];
+				if (item.type === 'video') {
+					MediaModal.open([item], 0, null, updateCardViewsInDom);
+				} else {
+					const photoItems = sorted.filter((entry) => entry.type !== 'video');
+					const photoIdx = Math.max(0, photoItems.indexOf(item));
+					MediaModal.open(photoItems, photoIdx, null, updateCardViewsInDom);
+				}
 			}
 		}
 	};

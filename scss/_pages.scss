@@ -1393,6 +1393,40 @@ mark.page-search-hit.is-current {
 	&.is-portrait img {
 		max-height: 430px;
 	}
+	&.is-video-cover {
+		background: #141312;
+		button.detail-cover-btn {
+			padding: 0;
+			aspect-ratio: 16 / 9;
+			cursor: pointer;
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(180deg, rgba(0, 0, 0, .12) 0%, rgba(0, 0, 0, .42) 100%);
+				transition: background .25s ease;
+			}
+			&:hover {
+				img {
+					transform: scale(1.03);
+				}
+				.play-ring {
+					transform: translate(-50%, -50%) scale(1.08);
+					background: $brand-primary;
+					color: $brand-dark;
+				}
+			}
+		}
+		img {
+			width: 100%;
+			height: 100%;
+			max-height: none;
+			object-fit: cover;
+			object-position: center center;
+			border-radius: 0;
+			box-shadow: none;
+		}
+	}
 	figcaption {
 		padding: 11px 16px;
 		font-size: 13px;
