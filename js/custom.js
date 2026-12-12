@@ -684,9 +684,8 @@
 			);
 		};
 
-		const renderDetailStats = (stats, isPopular) =>
+		const renderDetailStats = (stats) =>
 			'<div class="detail-stats-bar" aria-label="Статистика просмотров">' +
-				(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 				`<span class="detail-stat-chip" title="Уникальные просмотры">${SVG.eye}<span>Просмотров:</span> <strong>${fmt(stats.uniqueViews)}</strong></span>` +
 				`<span class="detail-stat-chip is-accent" title="Активные просмотры за последние 7 дней">${SVG.trend}<span>За неделю:</span> <strong>+${fmt(stats.recentViews)}</strong></span>` +
 			'</div>';
@@ -1052,12 +1051,11 @@
 		});
 	};
 
-	const renderEventCardHtml = (ev, popularIds) => {
+	const renderEventCardHtml = (ev) => {
 		const href = `event.html?id=${encodeURIComponent(ev.id)}`;
 		const thumb = ev.thumb || ev.image;
 		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
 		const stats = ViewStats.get('event', ev);
-		const isPopular = popularIds && popularIds.has(ev.id);
 		return (
 			'<article class="event-card">' +
 				`<a class="event-card-media${portraitCls}" href="${href}" tabindex="-1">` +
@@ -1067,7 +1065,6 @@
 				'<div class="event-card-body">' +
 					'<div class="event-meta">' +
 						`<span class="event-date">${escapeHtml(ev.date)}</span>` +
-						(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 					'</div>' +
 					`<h3><a href="${href}">${escapeHtml(ev.title)}</a></h3>` +
 					`<p class="event-excerpt">${escapeHtml(ev.excerpt)}</p>` +
@@ -1085,9 +1082,15 @@
 		{ key: 'oldest', label: 'Сначала старые' }
 	];
 
-	const renderSortDropdownHtml = (currentKey, attrName) => {
-		const current = SORT_OPTIONS.find((o) => o.key === currentKey) || SORT_OPTIONS[0];
-		const items = SORT_OPTIONS.map(
+	const GALLERY_FILTER_OPTIONS = [
+		{ key: 'all', label: 'Все материалы' },
+		{ key: 'photo', label: 'Фотографии' },
+		{ key: 'video', label: 'Видео' }
+	];
+
+	const renderDropdownHtml = (options, currentKey, attrName) => {
+		const current = options.find((o) => o.key === currentKey) || options[0];
+		const items = options.map(
 			(opt) =>
 				`<button type="button" class="sort-option${opt.key === current.key ? ' is-active' : ''}" role="menuitemradio" aria-checked="${opt.key === current.key ? 'true' : 'false'}" ${attrName}="${opt.key}">` +
 					`<span>${opt.label}</span>` +
@@ -1108,6 +1111,9 @@
 			'</div>'
 		);
 	};
+
+	const renderSortDropdownHtml = (currentKey, attrName) =>
+		renderDropdownHtml(SORT_OPTIONS, currentKey, attrName);
 
 	const bindSortDropdown = (container, attrName, onSelect) => {
 		const dropdown = container.querySelector('.sort-dropdown');
@@ -1165,7 +1171,6 @@
 		if (!root || !Array.isArray(events)) return;
 
 		let sortMode = 'newest';
-		const popularIds = ViewStats.getTopIds('event', events, 3);
 
 		const render = () => {
 			const sorted = ViewStats.sortItems('event', events, sortMode);
@@ -1177,7 +1182,6 @@
 			if (featured) {
 				const href = `event.html?id=${encodeURIComponent(featured.id)}`;
 				const fStats = ViewStats.get('event', featured);
-				const isPop = popularIds.has(featured.id);
 				featuredHtml =
 					'<article class="event-featured">' +
 						`<a class="event-featured-media" href="${href}">` +
@@ -1187,7 +1191,6 @@
 						'<div class="event-featured-body">' +
 							'<div class="event-meta">' +
 								`<span class="event-date">${escapeHtml(featured.date)}</span>` +
-								(isPop ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 							'</div>' +
 							`<h2><a href="${href}">${escapeHtml(featured.title)}</a></h2>` +
 							`<p class="event-excerpt">${escapeHtml(featured.excerpt)}</p>` +
@@ -1198,7 +1201,7 @@
 			}
 
 			const gridHtml = gridItems.length
-				? `<div class="cards-grid">${gridItems.map((ev) => renderEventCardHtml(ev, popularIds)).join('')}</div>`
+				? `<div class="cards-grid">${gridItems.map((ev) => renderEventCardHtml(ev)).join('')}</div>`
 				: '';
 
 			root.innerHTML =
@@ -1228,8 +1231,6 @@
 		const requestedId = params.get('id');
 		const ev = events.find((item) => item.id === requestedId) || events[0];
 		const stats = ViewStats.record('event', ev);
-		const popularIds = ViewStats.getTopIds('event', events, 3);
-		const isPopular = popularIds.has(ev.id);
 
 		document.title = `${ev.title} — События прихода свв. Петра и Февронии, Брест`;
 
@@ -1300,7 +1301,7 @@
 		const relatedHtml = related.length
 			? '<section class="related-section" aria-labelledby="related-events-heading">' +
 					'<h2 class="related-title" id="related-events-heading">Другие события прихода</h2>' +
-					`<div class="cards-grid">${related.map((item) => renderEventCardHtml(item, popularIds)).join('')}</div>` +
+					`<div class="cards-grid">${related.map((item) => renderEventCardHtml(item)).join('')}</div>` +
 				'</section>'
 			: '';
 
@@ -1315,7 +1316,7 @@
 					'</div>' +
 					`<h1>${escapeHtml(ev.title)}</h1>` +
 					`<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` +
-					ViewStats.renderDetailStats(stats, isPopular) +
+					ViewStats.renderDetailStats(stats) +
 				'</header>' +
 				'<figure class="detail-cover">' +
 					`<button type="button" class="detail-cover-btn" data-event-photo="0" aria-label="Открыть фотографию в полном размере">` +
@@ -1387,16 +1388,6 @@
 
 		const render = () => {
 			const filtered = getFiltered();
-			const typeTabs = [
-				{ key: 'all', label: 'Все материалы' },
-				{ key: 'photo', label: 'Фотографии' },
-				{ key: 'video', label: 'Видео' }
-			]
-				.map(
-					(t) =>
-						`<button type="button" class="filter-pill${activeType === t.key ? ' is-active' : ''}" data-gallery-type="${t.key}">${t.label}</button>`
-				)
-				.join('');
 
 			const cardsHtml = filtered.length
 				? '<div class="gallery-grid">' +
@@ -1439,17 +1430,12 @@
 				: '<div class="empty-state"><p>Материалы пока не добавлены.</p></div>';
 
 			root.innerHTML =
-				'<div class="filter-toolbar">' +
-					`<div class="filter-group" role="tablist" aria-label="Тип материалов">${typeTabs}</div>` +
-					`<span class="filter-summary">Показано: ${filtered.length}</span>` +
-				'</div>' +
+				renderDropdownHtml(GALLERY_FILTER_OPTIONS, activeType, 'data-gallery-type') +
 				cardsHtml;
 
-			root.querySelectorAll('[data-gallery-type]').forEach((btn) => {
-				btn.addEventListener('click', () => {
-					activeType = btn.getAttribute('data-gallery-type') || 'all';
-					render();
-				});
+			bindSortDropdown(root, 'data-gallery-type', (nextType) => {
+				activeType = nextType || 'all';
+				render();
 			});
 
 			root.querySelectorAll('[data-gallery-index]').forEach((btn) => {
@@ -1494,12 +1480,11 @@
 		return `${mins} мин чтения`;
 	};
 
-	const renderArticleCardHtml = (art, popularIds) => {
+	const renderArticleCardHtml = (art) => {
 		const href = `article.html?id=${encodeURIComponent(art.id)}`;
 		const thumb = art.coverThumb || art.cover;
 		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
 		const stats = ViewStats.get('article', art);
-		const isPopular = popularIds && popularIds.has(art.id);
 		const readTime = calcReadTime(art);
 		return (
 			'<article class="article-card">' +
@@ -1510,7 +1495,6 @@
 					'<div class="article-meta">' +
 						`<span class="event-date">${escapeHtml(art.date)}</span>` +
 						(readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(readTime)}</span>` : '') +
-						(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 					'</div>' +
 					`<h2><a href="${href}">${escapeHtml(art.title)}</a></h2>` +
 					`<p class="article-excerpt">${escapeHtml(art.excerpt)}</p>` +
@@ -1527,14 +1511,13 @@
 		if (!root || !Array.isArray(articles)) return;
 
 		let sortMode = 'newest';
-		const popularIds = ViewStats.getTopIds('article', articles, 3);
 
 		const render = () => {
 			const sorted = ViewStats.sortItems('article', articles, sortMode);
 
 			root.innerHTML =
 				renderSortDropdownHtml(sortMode, 'data-articles-sort') +
-				`<div class="articles-grid">${sorted.map((art) => renderArticleCardHtml(art, popularIds)).join('')}</div>`;
+				`<div class="articles-grid">${sorted.map((art) => renderArticleCardHtml(art)).join('')}</div>`;
 
 			bindSortDropdown(root, 'data-articles-sort', (nextMode) => {
 				sortMode = nextMode;
@@ -1558,8 +1541,6 @@
 		const requestedId = params.get('id');
 		const art = articles.find((item) => item.id === requestedId) || articles[0];
 		const stats = ViewStats.record('article', art);
-		const popularIds = ViewStats.getTopIds('article', articles, 3);
-		const isPopular = popularIds.has(art.id);
 
 		document.title = `${art.title} — Духовное чтение | Приход свв. Петра и Февронии`;
 
@@ -1619,7 +1600,7 @@
 		const relatedHtml = related.length
 			? '<section class="related-section" aria-labelledby="related-articles-heading">' +
 					'<h2 class="related-title" id="related-articles-heading">Читайте также</h2>' +
-					`<div class="articles-grid">${related.map((item) => renderArticleCardHtml(item, popularIds)).join('')}</div>` +
+					`<div class="articles-grid">${related.map((item) => renderArticleCardHtml(item)).join('')}</div>` +
 				'</section>'
 			: '';
 
@@ -1642,7 +1623,7 @@
 					'</div>' +
 					`<h1>${escapeHtml(art.title)}</h1>` +
 					`<p class="detail-lead">${escapeHtml(art.excerpt)}</p>` +
-					ViewStats.renderDetailStats(stats, isPopular) +
+					ViewStats.renderDetailStats(stats) +
 				'</header>' +
 				`<figure class="detail-cover${isPortraitCover ? ' is-portrait' : ''}">` +
 					'<button type="button" class="detail-cover-btn" data-article-photo="0" aria-label="Открыть иллюстрацию в полном размере">' +
