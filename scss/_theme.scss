@@ -16,6 +16,7 @@
 	--text-body: #373a40;
 	--text-muted: #5c6068;
 	--accent-link: #{$brand-link};
+	--accent-link-hover: #824300;
 	--accent-script: #{$brand-primary-text};
 	--accent-gold: #{$brand-primary};
 	--border-subtle: rgba(0, 0, 0, .08);
@@ -36,6 +37,7 @@ html[data-theme="dark"] {
 	--text-body: #dad5cc;
 	--text-muted: #b3ada3;
 	--accent-link: #f5b864;
+	--accent-link-hover: #ffd89b;
 	--accent-script: #{$heading-on-photo};
 	--accent-gold: #{$brand-primary};
 	--border-subtle: rgba(255, 255, 255, .11);
@@ -60,6 +62,13 @@ a {
 }
 
 html[data-theme="dark"] {
+	body {
+		background: var(--bg-page);
+		color: var(--text-body);
+	}
+	h1, h2, h3, h4, h5, h6 {
+		color: var(--text-heading);
+	}
 	.probootstrap-bg-white {
 		background: var(--bg-surface);
 	}
@@ -202,6 +211,16 @@ html[data-theme="dark"] {
 	.detail-lead,
 	.detail-prose,
 	.about-text,
+	.about-photo figcaption,
+	.shrine-card p,
+	.schedule-list,
+	.schedule-item span,
+	.contact-lead,
+	.contact-map figcaption,
+	.history-intro,
+	.article-source-box,
+	.empty-state,
+	.search-empty,
 	.hub-card-body p,
 	.event-excerpt,
 	.article-excerpt,
@@ -209,6 +228,23 @@ html[data-theme="dark"] {
 	.schedule-info-item dt,
 	.timeline-card p {
 		color: var(--text-body);
+	}
+
+	.search-modal-input-wrap {
+		.search-icon {
+			color: var(--accent-link);
+		}
+		.search-close-btn {
+			color: var(--text-body);
+			&:hover {
+				background: rgba(255, 255, 255, .1);
+				color: var(--text-heading);
+			}
+		}
+	}
+
+	.search-result-item .search-result-type {
+		color: var(--accent-link);
 	}
 
 	.schedule-item,

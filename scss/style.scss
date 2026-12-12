@@ -10,8 +10,8 @@ body {
 	overflow-x: clip;
 }
 body {
-	background: #f4f2ee; // warm light grey behind the card sections
-	color: $text-color;
+	background: var(--bg-page, #f4f2ee);
+	color: var(--text-body, #{$text-color});
 	line-height: 24px;
 	font-size: 15px;
 	font-family: $font-primary;
@@ -40,7 +40,7 @@ body {
 
 // Typography
 h1, h2, h3, h4, h5, h6 {
-	color: $brand-black;
+	color: var(--text-heading, #{$brand-black});
 	line-height: 1.5;
 	font-family: $font-primary;
 	font-weight: 500;
@@ -69,9 +69,9 @@ p, ul, ol {
 
 a {
 	transition: .3s all;
-	color: $brand-link;
+	color: var(--accent-link, #{$brand-link});
 	&:hover, &:active {
-		color: color.adjust($brand-link, $lightness: -8%);
+		color: var(--accent-link-hover, #{color.adjust($brand-link, $lightness: -8%)});
 		text-decoration: none;
 	}
 	&:focus:not(:focus-visible) {
