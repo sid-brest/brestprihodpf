@@ -498,6 +498,10 @@ html[data-theme="dark"] {
 		background: rgba(255, 189, 105, .18);
 		color: var(--accent-link);
 	}
+	.announcements-counter {
+		background: rgba(255, 189, 105, .18);
+		color: var(--accent-link);
+	}
 	.announcements-close-btn {
 		background: var(--bg-surface);
 		border-color: var(--border-subtle);
@@ -506,6 +510,28 @@ html[data-theme="dark"] {
 			background: var(--accent-gold);
 			border-color: var(--accent-gold);
 			color: #141312;
+		}
+	}
+	.announcements-arrow {
+		background: var(--bg-surface-warm);
+		border-color: var(--border-warm);
+		color: var(--accent-link);
+		&:hover:not(:disabled) {
+			background: var(--accent-gold);
+			border-color: var(--accent-gold);
+			color: #141312;
+		}
+	}
+	.announcement-dot {
+		background: rgba(255, 255, 255, .24);
+		&.is-unread {
+			background: rgba(240, 100, 74, .78);
+		}
+		&.is-active {
+			background: var(--accent-gold);
+		}
+		&.is-active.is-unread {
+			background: #f0644a;
 		}
 	}
 	.announcement-card {

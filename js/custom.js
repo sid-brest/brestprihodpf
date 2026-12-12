@@ -2213,13 +2213,27 @@
 	};
 
 	/*----------------------------------------
-		Parish Announcements Modal + Navbar Bell
+		Parish Announcements Swipe Modal + Navbar Bell (date-ranged, persistent read state)
 	----------------------------------------*/
 	const initAnnouncements = () => {
 		const buttons = Array.from(document.querySelectorAll('.js-open-announcements'));
-		const list = Array.isArray(window.PARISH_ANNOUNCEMENTS)
-			? window.PARISH_ANNOUNCEMENTS.filter((item) => item && item.title)
-			: [];
+		const rawList = Array.isArray(window.PARISH_ANNOUNCEMENTS) ? window.PARISH_ANNOUNCEMENTS : [];
+
+		const todayStr = (() => {
+			const d = new Date();
+			const m = String(d.getMonth() + 1).padStart(2, '0');
+			const day = String(d.getDate()).padStart(2, '0');
+			return `${d.getFullYear()}-${m}-${day}`;
+		})();
+
+		const isActiveToday = (item) => {
+			if (!item || !item.title) return false;
+			if (item.activeFrom && todayStr < String(item.activeFrom).trim()) return false;
+			if (item.activeTo && todayStr > String(item.activeTo).trim()) return false;
+			return true;
+		};
+
+		const list = rawList.filter(isActiveToday);
 
 		if (!list.length) {
 			buttons.forEach((btn) => {
@@ -2228,52 +2242,128 @@
 			return;
 		}
 
-		const SEEN_KEY = 'parish-announcements-seen-v1';
-		const todayStr = (() => {
-			const d = new Date();
-			const m = String(d.getMonth() + 1).padStart(2, '0');
-			const day = String(d.getDate()).padStart(2, '0');
-			return `${d.getFullYear()}-${m}-${day}`;
-		})();
-		const signature = list.map((item) => String(item.id || item.title)).join('|');
-		const seenToken = `${todayStr}::${signature}`;
+		const READ_KEY = 'parish-announcements-read-v1';
+		const SESSION_KEY = 'parish-announcements-auto-session';
+		const getItemId = (item) => String(item.id || item.title);
 
-		const isSeenToday = () => {
+		const loadReadIds = () => {
 			try {
-				return localStorage.getItem(SEEN_KEY) === seenToken;
+				const raw = localStorage.getItem(READ_KEY);
+				const parsed = raw ? JSON.parse(raw) : [];
+				return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
 			} catch {
-				return false;
+				return new Set();
 			}
 		};
 
-		const markSeenToday = () => {
+		const readIds = loadReadIds();
+
+		const saveReadIds = () => {
 			try {
-				localStorage.setItem(SEEN_KEY, seenToken);
+				localStorage.setItem(READ_KEY, JSON.stringify(Array.from(readIds)));
 			} catch {
 				// ignore storage errors
 			}
-			syncBellButtons(false);
 		};
 
-		const syncBellButtons = (unread) => {
-			const countText = String(list.length);
-			const label = `Объявления прихода (${list.length})`;
+		const isRead = (item) => readIds.has(getItemId(item));
+		const getUnreadItems = () => list.filter((item) => !isRead(item));
+
+		const syncBellButtons = () => {
+			const unreadCount = getUnreadItems().length;
+			const hasUnread = unreadCount > 0;
+			const label = hasUnread
+				? `Объявления прихода (непрочитанных: ${unreadCount})`
+				: `Объявления прихода (${list.length})`;
 			buttons.forEach((btn) => {
 				btn.hidden = false;
-				btn.classList.toggle('is-unread', unread);
+				btn.classList.toggle('is-unread', hasUnread);
 				btn.setAttribute('aria-label', label);
 				btn.setAttribute('title', label);
 				const badge = btn.querySelector('.bell-badge');
 				if (badge) {
-					badge.textContent = countText;
+					badge.hidden = !hasUnread;
+					badge.textContent = hasUnread ? String(unreadCount) : '';
 				}
 			});
 		};
 
 		let modal = null;
+		let track = null;
+		let viewport = null;
+		let counterEl = null;
+		let prevBtn = null;
+		let nextBtn = null;
+		let dotButtons = [];
 		let lastTrigger = null;
+		let currentIndex = 0;
+		let readTimer = null;
+		let openedManually = false;
 
-		const renderAnnouncementCard = (item) => {
+		const clearReadTimer = () => {
+			if (readTimer) {
+				clearTimeout(readTimer);
+				readTimer = null;
+			}
+		};
+
+		const syncDotsAndControls = () => {
+			if (!modal) return;
+			if (counterEl) {
+				counterEl.textContent = list.length > 1 ? `${currentIndex + 1} / ${list.length}` : '';
+				counterEl.hidden = list.length <= 1;
+			}
+			if (prevBtn) {
+				prevBtn.disabled = currentIndex <= 0;
+			}
+			if (nextBtn) {
+				nextBtn.disabled = currentIndex >= list.length - 1;
+			}
+			dotButtons.forEach((dot, idx) => {
+				const active = idx === currentIndex;
+				const unread = !isRead(list[idx]);
+				dot.classList.toggle('is-active', active);
+				dot.classList.toggle('is-unread', unread);
+				dot.setAttribute('aria-current', active ? 'true' : 'false');
+			});
+		};
+
+		const markItemRead = (item) => {
+			if (!item) return;
+			const id = getItemId(item);
+			if (readIds.has(id)) return;
+			readIds.add(id);
+			saveReadIds();
+			syncBellButtons();
+			syncDotsAndControls();
+		};
+
+		const scheduleReadCurrent = (delayMs) => {
+			clearReadTimer();
+			const targetIndex = currentIndex;
+			if (isRead(list[targetIndex])) return;
+			readTimer = setTimeout(() => {
+				if (modal && modal.classList.contains('is-open') && currentIndex === targetIndex) {
+					markItemRead(list[targetIndex]);
+				}
+			}, delayMs);
+		};
+
+		const goTo = (nextIdx, fromUserNav = false) => {
+			const clamped = Math.max(0, Math.min(list.length - 1, nextIdx));
+			if (fromUserNav && clamped !== currentIndex) {
+				markItemRead(list[currentIndex]);
+			}
+			currentIndex = clamped;
+			if (track) {
+				track.classList.remove('is-dragging');
+				track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+			}
+			syncDotsAndControls();
+			scheduleReadCurrent(fromUserNav || openedManually ? 700 : 2200);
+		};
+
+		const renderAnnouncementSlide = (item) => {
 			const imagesHtml =
 				Array.isArray(item.images) && item.images.length
 					? `<div class="announcement-icons">${item.images
@@ -2300,18 +2390,38 @@
 					: '';
 
 			return (
-				'<article class="announcement-card">' +
-					(metaParts.length ? `<div class="announcement-meta">${metaParts.join('')}</div>` : '') +
-					`<h3 class="announcement-title">${escapeHtml(item.title)}</h3>` +
-					imagesHtml +
-					`<div class="announcement-text">${paragraphsHtml}${noteHtml}</div>` +
-					linkHtml +
-				'</article>'
+				'<div class="announcement-slide">' +
+					'<article class="announcement-card">' +
+						(metaParts.length ? `<div class="announcement-meta">${metaParts.join('')}</div>` : '') +
+						`<h3 class="announcement-title">${escapeHtml(item.title)}</h3>` +
+						imagesHtml +
+						`<div class="announcement-text">${paragraphsHtml}${noteHtml}</div>` +
+						linkHtml +
+					'</article>' +
+				'</div>'
 			);
 		};
 
 		const ensureModal = () => {
 			if (modal) return;
+			const hasMulti = list.length > 1;
+			const dotsHtml = hasMulti
+				? list
+						.map(
+							(_, idx) =>
+								`<button type="button" class="announcement-dot" data-slide-dot="${idx}" aria-label="Объявление ${idx + 1} из ${list.length}"></button>`
+						)
+						.join('')
+				: '';
+
+			const pagerHtml = hasMulti
+				? '<div class="announcements-pager" aria-label="Переключение объявлений">' +
+						`<button type="button" class="announcements-arrow is-prev" aria-label="Предыдущее объявление" title="Предыдущее">${SVG.prev}</button>` +
+						`<div class="announcements-dots">${dotsHtml}</div>` +
+						`<button type="button" class="announcements-arrow is-next" aria-label="Следующее объявление" title="Следующее">${SVG.next}</button>` +
+					'</div>'
+				: '';
+
 			modal = document.createElement('div');
 			modal.className = 'announcements-modal';
 			modal.setAttribute('role', 'dialog');
@@ -2325,33 +2435,134 @@
 								'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>' +
 							'</span>' +
 							'<h2 id="announcements-modal-title">Объявления прихода</h2>' +
-							`<span class="announcements-count" aria-hidden="true">${list.length}</span>` +
+							`<span class="announcements-counter"${hasMulti ? '' : ' hidden'}>1 / ${list.length}</span>` +
 						'</div>' +
 						'<button type="button" class="announcements-close-btn" aria-label="Закрыть объявления">' + SVG.close + '</button>' +
 					'</div>' +
-					`<div class="announcements-body">${list.map(renderAnnouncementCard).join('')}</div>` +
-					'<div class="announcements-footer">' +
+					'<div class="announcements-viewport">' +
+						`<div class="announcements-track">${list.map(renderAnnouncementSlide).join('')}</div>` +
+					'</div>' +
+					`<div class="announcements-footer${hasMulti ? ' has-pager' : ''}">` +
+						pagerHtml +
 						'<button type="button" class="btn-outline-parish js-close-announcements">Закрыть</button>' +
 					'</div>' +
 				'</div>';
 			document.body.appendChild(modal);
 
-			modal.querySelector('.announcements-close-btn').addEventListener('click', close);
-			modal.querySelector('.js-close-announcements').addEventListener('click', close);
+			viewport = modal.querySelector('.announcements-viewport');
+			track = modal.querySelector('.announcements-track');
+			counterEl = modal.querySelector('.announcements-counter');
+			prevBtn = modal.querySelector('.announcements-arrow.is-prev');
+			nextBtn = modal.querySelector('.announcements-arrow.is-next');
+			dotButtons = Array.from(modal.querySelectorAll('[data-slide-dot]'));
+
+			modal.querySelector('.announcements-close-btn').addEventListener('click', () => close(false));
+			modal.querySelector('.js-close-announcements').addEventListener('click', () => {
+				// Clicking explicit "Закрыть" after opening manually or on the last slide marks current slide read
+				if (openedManually || currentIndex === list.length - 1) {
+					markItemRead(list[currentIndex]);
+				}
+				close(false);
+			});
 			modal.addEventListener('click', (e) => {
-				if (e.target === modal) close();
+				if (e.target === modal) close(false);
 			});
 			modal.querySelectorAll('.announcement-link').forEach((link) => {
-				link.addEventListener('click', () => close());
+				link.addEventListener('click', () => {
+					markItemRead(list[currentIndex]);
+					close(false);
+				});
 			});
+
+			if (prevBtn) {
+				prevBtn.addEventListener('click', () => goTo(currentIndex - 1, true));
+			}
+			if (nextBtn) {
+				nextBtn.addEventListener('click', () => goTo(currentIndex + 1, true));
+			}
+			dotButtons.forEach((dot) => {
+				dot.addEventListener('click', () => {
+					const idx = Number(dot.getAttribute('data-slide-dot')) || 0;
+					goTo(idx, true);
+				});
+			});
+
+			// Smooth horizontal touch swipe between announcements
+			if (hasMulti && viewport && track) {
+				let startX = null;
+				let startY = null;
+				let isHorizontal = null;
+				let lastDx = 0;
+
+				viewport.addEventListener(
+					'touchstart',
+					(e) => {
+						if (e.touches.length !== 1) return;
+						startX = e.touches[0].clientX;
+						startY = e.touches[0].clientY;
+						isHorizontal = null;
+						lastDx = 0;
+					},
+					{ passive: true }
+				);
+
+				viewport.addEventListener(
+					'touchmove',
+					(e) => {
+						if (startX === null || e.touches.length !== 1) return;
+						const dx = e.touches[0].clientX - startX;
+						const dy = e.touches[0].clientY - startY;
+						if (isHorizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+							isHorizontal = Math.abs(dx) > Math.abs(dy);
+							if (isHorizontal) track.classList.add('is-dragging');
+						}
+						if (!isHorizontal) return;
+						lastDx = dx;
+						const width = viewport.clientWidth || 1;
+						let resisted = dx;
+						if ((currentIndex === 0 && dx > 0) || (currentIndex === list.length - 1 && dx < 0)) {
+							resisted = dx * 0.28;
+						}
+						const pct = -currentIndex * 100 + (resisted / width) * 100;
+						track.style.transform = `translate3d(${pct}%, 0, 0)`;
+					},
+					{ passive: true }
+				);
+
+				const finishSwipe = () => {
+					if (startX === null) return;
+					track.classList.remove('is-dragging');
+					if (isHorizontal && Math.abs(lastDx) > 42) {
+						if (lastDx < 0 && currentIndex < list.length - 1) {
+							goTo(currentIndex + 1, true);
+						} else if (lastDx > 0 && currentIndex > 0) {
+							goTo(currentIndex - 1, true);
+						} else {
+							goTo(currentIndex, false);
+						}
+					} else if (isHorizontal) {
+						track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+					}
+					startX = null;
+					startY = null;
+					isHorizontal = null;
+					lastDx = 0;
+				};
+
+				viewport.addEventListener('touchend', finishSwipe, { passive: true });
+				viewport.addEventListener('touchcancel', finishSwipe, { passive: true });
+			}
 		};
 
 		const open = (trigger) => {
 			ensureModal();
+			openedManually = Boolean(trigger);
 			lastTrigger = trigger || null;
+			const firstUnreadIdx = list.findIndex((item) => !isRead(item));
+			currentIndex = firstUnreadIdx >= 0 ? firstUnreadIdx : 0;
 			document.body.classList.add('modal-open');
 			modal.classList.add('is-open');
-			markSeenToday();
+			goTo(currentIndex, false);
 			const closeBtn = modal.querySelector('.announcements-close-btn');
 			if (closeBtn) {
 				setTimeout(() => closeBtn.focus(), 20);
@@ -2359,6 +2570,7 @@
 		};
 
 		const close = () => {
+			clearReadTimer();
 			if (!modal || !modal.classList.contains('is-open')) return;
 			modal.classList.remove('is-open');
 			if (!document.querySelector('.search-modal.is-open, .media-modal.is-open')) {
@@ -2369,25 +2581,44 @@
 			}
 		};
 
-		const unread = !isSeenToday();
-		syncBellButtons(unread);
+		syncBellButtons();
 
 		buttons.forEach((btn) => {
 			btn.addEventListener('click', () => open(btn));
 		});
 
 		document.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+			if (!modal || !modal.classList.contains('is-open')) return;
+			if (e.key === 'Escape') {
 				close();
+			} else if (list.length > 1 && e.key === 'ArrowLeft') {
+				goTo(currentIndex - 1, true);
+			} else if (list.length > 1 && e.key === 'ArrowRight') {
+				goTo(currentIndex + 1, true);
 			}
 		});
 
-		if (unread) {
-			setTimeout(() => {
-				if (!document.querySelector('.search-modal.is-open, .media-modal.is-open')) {
-					open(null);
+		const unreadNow = getUnreadItems();
+		if (unreadNow.length > 0) {
+			const unreadSig = unreadNow.map(getItemId).join('|');
+			let alreadyAutoShown = false;
+			try {
+				alreadyAutoShown = sessionStorage.getItem(SESSION_KEY) === unreadSig;
+			} catch {
+				alreadyAutoShown = false;
+			}
+			if (!alreadyAutoShown) {
+				try {
+					sessionStorage.setItem(SESSION_KEY, unreadSig);
+				} catch {
+					// ignore storage errors
 				}
-			}, 450);
+				setTimeout(() => {
+					if (!document.querySelector('.search-modal.is-open, .media-modal.is-open')) {
+						open(null);
+					}
+				}, 450);
+			}
 		}
 	};
 
