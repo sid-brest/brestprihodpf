@@ -291,7 +291,41 @@ html[data-theme="dark"] {
 		}
 	}
 
-	.sort-label,
+	.sort-trigger {
+		background: var(--bg-surface);
+		border-color: var(--border-subtle);
+		color: var(--text-heading);
+		box-shadow: var(--shadow-card);
+		&:hover {
+			border-color: var(--accent-gold);
+		}
+		.sort-trigger-icon {
+			color: var(--accent-link);
+		}
+	}
+
+	.sort-menu {
+		background: var(--bg-surface);
+		border-color: var(--border-subtle);
+		box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
+	}
+
+	.sort-option {
+		color: var(--text-body);
+		&:hover,
+		&:focus-visible {
+			background: var(--bg-surface-warm);
+			color: var(--text-heading);
+		}
+		.sort-option-check {
+			color: var(--accent-link);
+		}
+		&.is-active {
+			background: rgba(255, 163, 62, .2);
+			color: var(--text-heading);
+		}
+	}
+
 	.article-source-box strong,
 	.detail-quote cite {
 		color: var(--accent-link);

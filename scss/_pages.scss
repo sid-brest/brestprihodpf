@@ -401,22 +401,111 @@ html[data-theme="dark"] .nav-icon-btn {
 	}
 }
 
-.sort-bar-left {
+.sort-menu-row {
 	display: flex;
-	flex-wrap: wrap;
+	justify-content: flex-end;
 	align-items: center;
-	gap: 10px 12px;
-	flex: 1 1 auto;
-	min-width: 0;
+	margin-bottom: 24px;
+	@media screen and (max-width: $screen-sm - 1) {
+		margin-bottom: 18px;
+	}
 }
 
-.sort-label {
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: .1em;
-	text-transform: uppercase;
-	color: $brand-link;
-	white-space: nowrap;
+.sort-dropdown {
+	position: relative;
+	display: inline-block;
+}
+
+.sort-trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 38px;
+	padding: 8px 15px;
+	border-radius: 999px;
+	border: 1px solid rgba(0, 0, 0, .12);
+	background: $brand-white;
+	color: #171615;
+	font-size: 13.5px;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+	transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+	&:hover {
+		border-color: $brand-primary;
+	}
+	&:focus-visible {
+		outline: 2px solid $brand-link;
+		outline-offset: 2px;
+	}
+	.sort-trigger-icon {
+		color: $brand-link;
+		flex: 0 0 auto;
+	}
+	.sort-chevron {
+		flex: 0 0 auto;
+		opacity: .7;
+		transition: transform .2s ease;
+	}
+	&[aria-expanded="true"] .sort-chevron {
+		transform: rotate(180deg);
+	}
+}
+
+.sort-menu {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 60;
+	min-width: 215px;
+	padding: 6px;
+	border-radius: 12px;
+	background: $brand-white;
+	border: 1px solid rgba(0, 0, 0, .09);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+	display: none;
+	&.is-open {
+		display: block;
+		animation: fadeIn .15s ease;
+	}
+}
+
+.sort-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+	padding: 9px 12px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: #36393f;
+	font-size: 13.5px;
+	font-weight: 500;
+	text-align: left;
+	cursor: pointer;
+	transition: background .15s ease, color .15s ease;
+	&:hover,
+	&:focus-visible {
+		background: #fbf8f3;
+		color: #171615;
+		outline: none;
+	}
+	.sort-option-check {
+		opacity: 0;
+		color: $brand-link;
+		flex: 0 0 auto;
+	}
+	&.is-active {
+		background: rgba($brand-primary, .18);
+		color: #171615;
+		font-weight: 700;
+		.sort-option-check {
+			opacity: 1;
+		}
+	}
 }
 
 .filter-group {
