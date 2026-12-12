@@ -1477,12 +1477,30 @@
 	/*----------------------------------------
 		Articles list page (articles.html) — Clean sorting + view metrics
 	----------------------------------------*/
+	const calcReadTime = (art) => {
+		if (!art) return '';
+		if (art.readTime) return art.readTime;
+		const chunks = [art.title || '', art.excerpt || ''];
+		for (const block of art.content || []) {
+			if (block.text) chunks.push(block.text);
+			if (Array.isArray(block.items)) chunks.push(block.items.join(' '));
+		}
+		const words = chunks
+			.join(' ')
+			.trim()
+			.split(/\s+/)
+			.filter(Boolean).length;
+		const mins = Math.max(1, Math.round(words / 180));
+		return `${mins} мин чтения`;
+	};
+
 	const renderArticleCardHtml = (art, popularIds) => {
 		const href = `article.html?id=${encodeURIComponent(art.id)}`;
 		const thumb = art.coverThumb || art.cover;
 		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
 		const stats = ViewStats.get('article', art);
 		const isPopular = popularIds && popularIds.has(art.id);
+		const readTime = calcReadTime(art);
 		return (
 			'<article class="article-card">' +
 				`<a class="article-card-media${portraitCls}" href="${href}" tabindex="-1">` +
@@ -1491,7 +1509,7 @@
 				'<div class="article-card-body">' +
 					'<div class="article-meta">' +
 						`<span class="event-date">${escapeHtml(art.date)}</span>` +
-						(art.readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(art.readTime)}</span>` : '') +
+						(readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(readTime)}</span>` : '') +
 						(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 					'</div>' +
 					`<h2><a href="${href}">${escapeHtml(art.title)}</a></h2>` +
@@ -1606,6 +1624,7 @@
 			: '';
 
 		const isPortraitCover = isPortraitPath(art.cover);
+		const readTime = calcReadTime(art);
 		const sourceHtml = art.source
 			? `<aside class="article-source-box"><strong>Источники:</strong> ${escapeHtml(art.source)}</aside>`
 			: '';
@@ -1616,7 +1635,7 @@
 					'<div class="detail-meta-row">' +
 						'<div class="detail-meta-left">' +
 							`<span class="event-date">${escapeHtml(art.date)}</span>` +
-							(art.readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(art.readTime)}</span>` : '') +
+							(readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(readTime)}</span>` : '') +
 							(art.author ? `<span class="meta-dot">·</span><span>${escapeHtml(art.author)}</span>` : '') +
 						'</div>' +
 						renderPageShareHtml('Скопировать ссылку на статью', 'Поделиться статьёй') +

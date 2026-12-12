@@ -3,7 +3,8 @@
  *
  * Как добавить новую статью:
  *   1. Скопируйте объект в начало массива PARISH_ARTICLES.
- *   2. Задайте уникальный id, category, date, readTime, author, source, title, excerpt, cover, coverCaption.
+ *   2. Задайте уникальный id, isoDate, date, source, title, excerpt, cover, coverCaption
+ *      (время чтения рассчитывается автоматически по объёму текста).
  *   3. Заполните массив content блоками:
  *      - { type: 'p', text: 'Текст абзаца...' }
  *      - { type: 'h2', text: 'Подзаголовок раздела' }
@@ -20,8 +21,6 @@ window.PARISH_ARTICLES = [
     views: 1184,
     uniqueViews: 892,
     recentViews: 146,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Православная энциклопедия «Азбука веры» (azbyka.ru); творения блж. Симеона Солунского, свт. Льва Великого, свт. Феофана Затворника и прп. Исаака Сирина.',
     title: 'Рождественский пост: как провести сорок дней ожидания с пользой для души',
     excerpt:
@@ -84,8 +83,6 @@ window.PARISH_ARTICLES = [
     views: 964,
     uniqueViews: 738,
     recentViews: 128,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Портал «Азбука веры» (azbyka.ru), Православный календарь (days.pravoslavie.ru).',
     title: 'Святитель Николай Чудотворец: правило веры и образ кротости',
     excerpt:
@@ -138,8 +135,6 @@ window.PARISH_ARTICLES = [
     views: 742,
     uniqueViews: 584,
     recentViews: 44,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Официальный портал Белорусской Православной Церкви (church.by), сайт Брестской епархии (pravbrest.by).',
     title: 'Преподобномученик Афанасий, игумен Брестский: небесный покровитель Брестчины',
     excerpt:
@@ -188,8 +183,6 @@ window.PARISH_ARTICLES = [
     views: 685,
     uniqueViews: 521,
     recentViews: 37,
-    readTime: '4 мин чтения',
-    author: 'Приходская редакция',
     source: 'Портал «Азбука веры» (azbyka.ru), журнал «Фома» (foma.ru).',
     title: 'Покров Пресвятой Богородицы: история чудесного видения и смысл праздника',
     excerpt:
@@ -244,8 +237,6 @@ window.PARISH_ARTICLES = [
     views: 1326,
     uniqueViews: 1014,
     recentViews: 89,
-    readTime: '4 мин чтения',
-    author: 'Приходская редакция',
     source: 'Повесть о Петре и Февронии Муромских; портал «Азбука веры» (azbyka.ru).',
     title: 'Святые благоверные Пётр и Феврония Муромские: путь любви, верности и терпения',
     excerpt:
@@ -300,8 +291,6 @@ window.PARISH_ARTICLES = [
     views: 1048,
     uniqueViews: 812,
     recentViews: 76,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Портал «Азбука веры» (azbyka.ru), Афонский патерик.',
     title: 'Иверская икона Божией Матери — Вратарница: история чудотворного образа',
     excerpt:
@@ -356,8 +345,6 @@ window.PARISH_ARTICLES = [
     views: 618,
     uniqueViews: 479,
     recentViews: 52,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Журнал «Фома» (foma.ru), портал «Азбука веры» (azbyka.ru), творения свт. Иоанна Златоуста и свт. Феофана Затворника.',
     title: 'Православное воспитание детей: сила личного примера и родительской молитвы',
     excerpt:
@@ -417,8 +404,6 @@ window.PARISH_ARTICLES = [
     views: 836,
     uniqueViews: 645,
     recentViews: 64,
-    readTime: '4 мин чтения',
-    author: 'Приходская редакция',
     source: 'Портал «Азбука веры» (azbyka.ru), Православие.Ru (pravoslavie.ru).',
     title: 'Святитель Спиридон Тримифунтский и преподобный Гавриил Самтаврийский: уроки живой веры',
     excerpt:
@@ -473,8 +458,6 @@ window.PARISH_ARTICLES = [
     views: 594,
     uniqueViews: 462,
     recentViews: 29,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Официальный портал Белорусской Православной Церкви (church.by), Спасо-Евфросиниевский монастырь (spas-monastery.by).',
     title: 'Преподобная Евфросиния Полоцкая: небесная заступница белорусской земли',
     excerpt:
@@ -527,8 +510,6 @@ window.PARISH_ARTICLES = [
     views: 1412,
     uniqueViews: 1086,
     recentViews: 162,
-    readTime: '5 мин чтения',
-    author: 'Приходская редакция',
     source: 'Документ «Об участии верных в Евхаристии» (patriarchia.ru), портал «Азбука веры» (azbyka.ru).',
     title: 'Как подготовиться к Таинству Исповеди и Причастия: памятка для прихожан',
     excerpt:
