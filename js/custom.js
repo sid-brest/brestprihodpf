@@ -710,6 +710,7 @@
 		let lastTrigger = null;
 		let touchStartX = null;
 		let demoTimer = null;
+		let onItemView = null;
 
 		const stopDemoTimer = () => {
 			if (demoTimer) {
@@ -868,6 +869,9 @@
 			stopDemoTimer();
 			index = (nextIndex + items.length) % items.length;
 			const item = items[index];
+			if (typeof onItemView === 'function') {
+				onItemView(item);
+			}
 			stage.innerHTML = '';
 
 			if (item.type === 'video') {
@@ -920,10 +924,11 @@
 			captionEl.style.display = item.caption ? '' : 'none';
 		};
 
-		const open = (list, startIndex = 0, triggerEl = null) => {
+		const open = (list, startIndex = 0, triggerEl = null, viewCallback = null) => {
 			if (!list || !list.length) return;
 			ensureModal();
 			items = list;
+			onItemView = typeof viewCallback === 'function' ? viewCallback : null;
 			lastTrigger = triggerEl || document.activeElement;
 			document.body.classList.add('modal-open');
 			modal.classList.add('is-open');
@@ -934,6 +939,7 @@
 		const close = () => {
 			if (!modal || !modal.classList.contains('is-open')) return;
 			stopDemoTimer();
+			onItemView = null;
 			modal.classList.remove('is-open');
 			document.body.classList.remove('modal-open');
 			stage.innerHTML = ''; // stops YouTube/HTML5 playback immediately
@@ -1374,30 +1380,39 @@
 	};
 
 	/*----------------------------------------
-		Gallery page (gallery.html)
+		Gallery page (gallery.html) — Sort by date / popularity / relevance + views
 	----------------------------------------*/
 	const initGalleryPage = () => {
 		const root = document.getElementById('gallery-app');
 		const allItems = window.PARISH_GALLERY;
 		if (!root || !Array.isArray(allItems)) return;
 
-		let activeType = 'all';
+		let sortMode = 'newest';
 
-		const getFiltered = () =>
-			allItems.filter((item) => activeType === 'all' || item.type === activeType);
+		const updateCardViewsInDom = (item) => {
+			if (!item || !item.id) return;
+			const stats = ViewStats.record('gallery', item);
+			const card = root.querySelector(`[data-gallery-id="${item.id}"]`);
+			if (!card) return;
+			const statsEl = card.querySelector('.card-stats');
+			if (statsEl) {
+				statsEl.outerHTML = ViewStats.renderCardStats(stats);
+			}
+		};
 
 		const render = () => {
-			const filtered = getFiltered();
+			const sorted = ViewStats.sortItems('gallery', allItems, sortMode);
 
-			const cardsHtml = filtered.length
+			const cardsHtml = sorted.length
 				? '<div class="gallery-grid">' +
-					filtered
+					sorted
 						.map((item, idx) => {
+							const stats = ViewStats.get('gallery', item);
 							if (item.type === 'video') {
 								const ytId = extractYouTubeId(item.youtube);
 								const poster = item.poster || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '');
 								return (
-									`<button type="button" class="gallery-card" data-gallery-index="${idx}" aria-label="Смотреть видео: ${escapeHtml(item.title)}">` +
+									`<button type="button" class="gallery-card" data-gallery-index="${idx}" data-gallery-id="${escapeHtml(item.id)}" aria-label="Смотреть видео: ${escapeHtml(item.title)}">` +
 										'<div class="gallery-card-media is-video">' +
 											`<img src="${escapeHtml(poster)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
 											`<span class="play-ring" aria-hidden="true">${SVG.playBig}</span>` +
@@ -1406,6 +1421,7 @@
 										'<div class="gallery-card-body">' +
 											`<div class="gallery-card-meta"><span>${escapeHtml(item.date || 'Видео')}</span></div>` +
 											`<p class="gallery-card-title">${escapeHtml(item.title)}</p>` +
+											ViewStats.renderCardStats(stats) +
 										'</div>' +
 									'</button>'
 								);
@@ -1413,7 +1429,7 @@
 							const photoThumb = item.thumb || item.src;
 							const portraitCls = isPortraitPath(photoThumb) ? ' is-portrait' : '';
 							return (
-								`<button type="button" class="gallery-card" data-gallery-index="${idx}" aria-label="Открыть фото: ${escapeHtml(item.title)}">` +
+								`<button type="button" class="gallery-card" data-gallery-index="${idx}" data-gallery-id="${escapeHtml(item.id)}" aria-label="Открыть фото: ${escapeHtml(item.title)}">` +
 									`<div class="gallery-card-media${portraitCls}">` +
 										`<img src="${escapeHtml(photoThumb)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" />` +
 										`<span class="photo-zoom-hint" aria-hidden="true">${SVG.zoom}</span>` +
@@ -1421,6 +1437,7 @@
 									'<div class="gallery-card-body">' +
 										`<div class="gallery-card-meta"><span>${escapeHtml(item.date || 'Фото')}</span></div>` +
 										`<p class="gallery-card-title">${escapeHtml(item.title)}</p>` +
+										ViewStats.renderCardStats(stats) +
 									'</div>' +
 								'</button>'
 							);
@@ -1430,18 +1447,18 @@
 				: '<div class="empty-state"><p>Материалы пока не добавлены.</p></div>';
 
 			root.innerHTML =
-				renderDropdownHtml(GALLERY_FILTER_OPTIONS, activeType, 'data-gallery-type') +
+				renderSortDropdownHtml(sortMode, 'data-gallery-sort') +
 				cardsHtml;
 
-			bindSortDropdown(root, 'data-gallery-type', (nextType) => {
-				activeType = nextType || 'all';
+			bindSortDropdown(root, 'data-gallery-sort', (nextMode) => {
+				sortMode = nextMode || 'newest';
 				render();
 			});
 
 			root.querySelectorAll('[data-gallery-index]').forEach((btn) => {
 				btn.addEventListener('click', () => {
 					const idx = Number(btn.getAttribute('data-gallery-index')) || 0;
-					MediaModal.open(filtered, idx, btn);
+					MediaModal.open(sorted, idx, btn, updateCardViewsInDom);
 				});
 			});
 			attachAdaptiveMedia(root);
@@ -1453,9 +1470,10 @@
 		const hashMatch = window.location.hash.match(/^#item=(.+)$/);
 		if (hashMatch) {
 			const targetId = decodeURIComponent(hashMatch[1]);
-			const idx = allItems.findIndex((item) => item.id === targetId);
+			const sorted = ViewStats.sortItems('gallery', allItems, sortMode);
+			const idx = sorted.findIndex((item) => item.id === targetId);
 			if (idx >= 0) {
-				MediaModal.open(allItems, idx);
+				MediaModal.open(sorted, idx, null, updateCardViewsInDom);
 			}
 		}
 	};
