@@ -10,12 +10,12 @@
     />
     <meta name="theme-color" content="#262626" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <script>document.documentElement.className += " js";</script>
+    <script>(function(){var t;try{t=localStorage.getItem('parish-theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);document.documentElement.className+=' js';})();</script>
     <link rel="icon" href="img/favicon.ico" sizes="32x32 48x48" />
     <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
     <link rel="preload" as="font" href="fonts/open-sans/OpenSans-cyrillic.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="font" href="fonts/miama-nueva/MiamaNueva.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/style.min.css?v=20261212d" />
+    <link rel="stylesheet" href="css/style.min.css?v=20261212e" />
   </head>
 
   <body>
@@ -24,32 +24,35 @@
     <nav class="navbar navbar-fixed-top probootstrap-navbar" aria-label="Основная навигация">
       <div class="container">
         <div class="navbar-header">
-          <a class="navbar-brand-link" href="index.html">
-            <svg class="brand-cross" width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <a class="navbar-brand-link" href="index.html" aria-label="Приход свв. Петра и Февронии — На главную" title="На главную">
+            <svg class="brand-cross" width="22" height="26" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
               <line x1="10" y1="2" x2="10" y2="22"></line>
               <line x1="6.5" y1="5.5" x2="13.5" y2="5.5"></line>
               <line x1="4" y1="10" x2="16" y2="10"></line>
               <line x1="7" y1="16.8" x2="13" y2="18.6"></line>
             </svg>
-            <span>Приход Петра и Февронии<span class="brand-subtitle">г. Брест</span></span>
           </a>
-          <button
-            type="button"
-            class="navbar-toggle collapsed"
-            aria-expanded="false"
-            aria-controls="navbar-collapse"
-          >
-            <span class="sr-only">Открыть меню</span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-          </button>
+          <div class="navbar-mobile-tools">
+            <button type="button" class="nav-icon-btn js-open-search" aria-label="Поиск по сайту" title="Поиск по сайту">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <button type="button" class="nav-icon-btn js-toggle-theme" aria-label="Переключить тему" title="Переключить тему">
+              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <button type="button" class="navbar-toggle collapsed" aria-expanded="false" aria-controls="navbar-collapse">
+              <span class="sr-only">Открыть меню</span>
+              <span class="icon-bar"></span>
+              <span class="icon-bar"></span>
+              <span class="icon-bar"></span>
+            </button>
+          </div>
         </div>
 
         <div id="navbar-collapse" class="navbar-collapse collapse">
           <ul class="nav navbar-nav">
             <li><a href="index.html">Главная</a></li>
-            <li><a href="index.html#history">История</a></li>
+            <li><a href="history.html">История</a></li>
             <li><a href="index.html#staff">Духовенство</a></li>
             <li><a href="index.html#schedule">Расписание</a></li>
             <li class="active"><a href="events.html" aria-current="page">События</a></li>
@@ -57,6 +60,16 @@
             <li><a href="articles.html">Статьи</a></li>
             <li><a href="index.html#contact">Контакты</a></li>
           </ul>
+        </div>
+
+        <div class="navbar-desktop-tools">
+          <button type="button" class="nav-icon-btn js-open-search" aria-label="Поиск по сайту" title="Поиск по сайту">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+          <button type="button" class="nav-icon-btn js-toggle-theme" aria-label="Переключить тему" title="Переключить тему">
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          </button>
         </div>
       </div>
     </nav>
@@ -116,6 +129,7 @@
           </p>
           <ul class="footer-nav" aria-label="Разделы сайта">
             <li><a href="index.html">Главная</a></li>
+            <li><a href="history.html">История</a></li>
             <li><a href="index.html#schedule">Расписание</a></li>
             <li><a href="events.html">События</a></li>
             <li><a href="gallery.html">Галерея</a></li>
@@ -134,7 +148,9 @@
       </div>
     </footer>
 
-    <script src="data/events.js?v=20261212d" defer></script>
-    <script src="js/custom.min.js?v=20261212d" defer></script>
+    <script src="data/events.js?v=20261212e" defer></script>
+    <script src="data/gallery.js?v=20261212e" defer></script>
+    <script src="data/articles.js?v=20261212e" defer></script>
+    <script src="js/custom.min.js?v=20261212e" defer></script>
   </body>
 </html>

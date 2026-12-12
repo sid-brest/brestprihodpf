@@ -1,0 +1,329 @@
+@use 'custom-settings' as *;
+
+// ==========================================================================
+// Light & Dark Theme Tokens (auto-follows system prefers-color-scheme,
+// overridable via html[data-theme="light" | "dark"])
+// ==========================================================================
+:root {
+	color-scheme: light;
+	--bg-page: #f4f2ee;
+	--bg-surface: #ffffff;
+	--bg-surface-warm: #fbf8f3;
+	--bg-surface-soft: #f5efe4;
+	--bg-mat: radial-gradient(circle at center, #fdfaf5 0%, #ebe3d5 100%);
+	--bg-nav-solid: rgba(255, 255, 255, .96);
+	--text-heading: #191817;
+	--text-body: #52565d;
+	--text-muted: #6c7077;
+	--accent-link: #{$brand-link};
+	--accent-script: #{$brand-primary-text};
+	--accent-gold: #{$brand-primary};
+	--border-subtle: rgba(0, 0, 0, .08);
+	--border-warm: rgba(255, 163, 62, .42);
+	--shadow-card: 0 3px 16px rgba(0, 0, 0, .055);
+	--shadow-hover: 0 12px 28px rgba(0, 0, 0, .11);
+}
+
+html[data-theme="dark"] {
+	color-scheme: dark;
+	--bg-page: #141312;
+	--bg-surface: #1e1c1a;
+	--bg-surface-warm: #26231f;
+	--bg-surface-soft: #2a2621;
+	--bg-mat: radial-gradient(circle at center, #2c2823 0%, #191715 100%);
+	--bg-nav-solid: rgba(24, 22, 20, .95);
+	--text-heading: #f2eee7;
+	--text-body: #c9c4bc;
+	--text-muted: #9a948b;
+	--accent-link: #f4b25e;
+	--accent-script: #{$heading-on-photo};
+	--accent-gold: #{$brand-primary};
+	--border-subtle: rgba(255, 255, 255, .1);
+	--border-warm: rgba(255, 189, 105, .34);
+	--shadow-card: 0 4px 20px rgba(0, 0, 0, .35);
+	--shadow-hover: 0 14px 34px rgba(0, 0, 0, .52);
+}
+
+// Apply theme tokens seamlessly to base & dark-mode overrides
+body {
+	background: var(--bg-page);
+	color: var(--text-body);
+	transition: background-color .25s ease, color .25s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+	color: var(--text-heading);
+}
+
+a {
+	color: var(--accent-link);
+}
+
+html[data-theme="dark"] {
+	.probootstrap-bg-white {
+		background: var(--bg-surface);
+	}
+	.probootstrap-section-heading {
+		border-top-color: var(--border-subtle);
+	}
+	.probootstrap-heading .primary-heading {
+		color: var(--accent-script);
+	}
+	.probootstrap-heading.dark .secondary-heading {
+		color: var(--text-heading);
+	}
+	.probootstrap-navbar {
+		@media screen and (max-width: $screen-md - 1) {
+			background: var(--bg-nav-solid);
+			box-shadow: 0 2px 14px rgba(0, 0, 0, .4);
+		}
+		.navbar-toggle .icon-bar {
+			background: var(--text-heading);
+		}
+		.navbar-collapse {
+			@media screen and (max-width: $screen-md - 1) {
+				border-top-color: var(--border-subtle);
+			}
+		}
+		.navbar-nav > li > a {
+			@media screen and (max-width: $screen-md - 1) {
+				color: var(--text-heading);
+				border-bottom-color: var(--border-subtle);
+			}
+		}
+		&.scrolled,
+		&.navbar-solid {
+			background: var(--bg-nav-solid);
+			box-shadow: 0 2px 16px rgba(0, 0, 0, .45);
+			.navbar-brand-link {
+				color: var(--accent-script);
+				.brand-cross {
+					color: var(--accent-script);
+				}
+			}
+			.navbar-nav > li > a {
+				color: var(--text-body);
+				&:hover {
+					color: var(--accent-link) !important;
+				}
+			}
+			.navbar-nav > li.active > a {
+				color: var(--accent-link) !important;
+			}
+			.nav-icon-btn {
+				color: var(--text-heading);
+				border-color: var(--border-subtle);
+				background: rgba(255, 255, 255, .05);
+				&:hover {
+					background: var(--accent-gold);
+					border-color: var(--accent-gold);
+					color: $brand-dark;
+				}
+			}
+		}
+		.nav-icon-btn {
+			@media screen and (max-width: $screen-md - 1) {
+				color: var(--text-heading);
+				border-color: var(--border-subtle);
+				background: rgba(255, 255, 255, .06);
+			}
+		}
+		.navbar-brand-link {
+			@media screen and (max-width: $screen-md - 1) {
+				color: var(--accent-script);
+				.brand-cross {
+					color: var(--accent-script);
+				}
+			}
+		}
+	}
+
+	.about-subheading,
+	.shrine-card .date,
+	.clergy-role,
+	.schedule-period,
+	.schedule-date .schedule-weekday,
+	.schedule-note,
+	.schedule-info-title,
+	.contact-list dt,
+	.probootstrap-block-image .text .date,
+	.event-date,
+	.gallery-card-body .gallery-card-meta,
+	.timeline-year {
+		color: var(--accent-link);
+	}
+
+	.shrine-card,
+	.schedule-info,
+	.contact-card,
+	.detail-quote,
+	.article-source-box {
+		background: var(--bg-surface-warm);
+		border-color: var(--border-warm);
+	}
+
+	.schedule-day,
+	.clergy-card,
+	.probootstrap-block-image,
+	.hub-card,
+	.filter-toolbar,
+	.event-featured,
+	.event-card,
+	.detail-card,
+	.gallery-card,
+	.article-card,
+	.empty-state,
+	.timeline-card {
+		background: var(--bg-surface);
+		border-color: var(--border-subtle);
+		box-shadow: var(--shadow-card);
+	}
+
+	.schedule-date,
+	.schedule-item time,
+	.schedule-info-item dd,
+	.clergy-name,
+	.contact-list dd,
+	.contact-list dd a,
+	.hub-card-body h3,
+	.event-featured-body h2,
+	.event-card-body h3,
+	.detail-header h1,
+	.detail-prose h2,
+	.detail-quote p,
+	.detail-subblock .detail-subblock-title,
+	.related-section .related-title,
+	.gallery-card-body .gallery-card-title,
+	.article-card-body h2,
+	.timeline-card h3 {
+		color: var(--text-heading);
+	}
+
+	.detail-lead,
+	.detail-prose,
+	.about-text,
+	.hub-card-body p,
+	.event-excerpt,
+	.article-excerpt,
+	.gallery-card-caption,
+	.schedule-info-item dt,
+	.timeline-card p {
+		color: var(--text-body);
+	}
+
+	.schedule-item,
+	.schedule-note,
+	.contact-list > div,
+	.detail-subblock,
+	.detail-footer-nav {
+		border-top-color: var(--border-subtle);
+	}
+
+	.schedule-info-item + .schedule-info-item {
+		border-left-color: var(--border-subtle);
+		@media screen and (max-width: $screen-xs) {
+			border-top-color: var(--border-subtle);
+		}
+	}
+
+	.schedule-action-btn,
+	.btn-outline-warm,
+	.hub-card-cta,
+	.filter-pill,
+	.date-input {
+		background: var(--bg-surface-warm);
+		border-color: var(--border-warm);
+		color: var(--accent-link);
+		&:hover {
+			background: var(--accent-gold);
+			border-color: var(--accent-gold);
+			color: $brand-dark;
+		}
+	}
+
+	.filter-pill {
+		color: var(--text-body);
+		border-color: var(--border-subtle);
+		&.is-active {
+			background: var(--accent-gold);
+			border-color: var(--accent-gold);
+			color: $brand-dark;
+		}
+	}
+
+	.date-input {
+		color: var(--text-heading);
+		border-color: var(--border-subtle);
+		&:hover {
+			background: var(--bg-surface-warm);
+			color: var(--text-heading);
+			border-color: var(--accent-gold);
+		}
+	}
+
+	.event-tag {
+		background: rgba(255, 163, 62, .14);
+		border-color: rgba(255, 163, 62, .38);
+		color: var(--accent-link);
+	}
+
+	.parish-hub {
+		background: var(--bg-page);
+		border-color: var(--border-subtle);
+	}
+
+	.hub-card-media,
+	.event-featured-media,
+	.event-card-media,
+	.gallery-card-media,
+	.article-card-media,
+	.detail-cover,
+	.detail-inline-figure {
+		background: var(--bg-mat);
+		border-color: var(--border-subtle);
+	}
+
+	.detail-cover figcaption,
+	.detail-inline-figure figcaption {
+		background: var(--bg-surface-warm);
+		border-top-color: var(--border-subtle);
+		color: var(--text-muted);
+	}
+
+	.about-photo img,
+	.contact-map img {
+		border-color: var(--border-subtle);
+	}
+
+	.contact-map img {
+		filter: brightness(.88) contrast(1.04);
+	}
+
+	.search-modal-dialog {
+		background: var(--bg-surface);
+		border-color: var(--border-subtle);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, .65);
+	}
+	.search-modal-input-wrap {
+		border-bottom-color: var(--border-subtle);
+		input {
+			color: var(--text-heading);
+		}
+	}
+	.search-result-item {
+		border-bottom-color: var(--border-subtle);
+		&:hover,
+		&:focus-visible {
+			background: var(--bg-surface-warm);
+		}
+		.search-result-title {
+			color: var(--text-heading);
+		}
+		.search-result-snippet {
+			color: var(--text-muted);
+		}
+	}
+	.probootstrap-copyright {
+		background: #100f0e;
+	}
+}

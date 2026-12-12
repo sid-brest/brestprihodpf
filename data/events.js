@@ -15,7 +15,8 @@
 window.PARISH_EVENTS = [
   {
     id: 'beseda-bez-skvernosloviya-2026',
-    date: 'октябрь 2026',
+    isoDate: '2026-10-18',
+    date: '18 октября 2026',
     year: '2026',
     category: 'Семья и дети',
     title: 'Беседа с детьми: «Я и моя семья без сквернословия»',
@@ -73,7 +74,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'rozhdestvenskij-utrennik-2023',
-    date: 'январь 2023',
+    isoDate: '2023-01-08',
+    date: '8 января 2023',
     year: '2023',
     category: 'Праздники',
     title: 'Утренник, посвящённый Рождеству Христову',
@@ -120,7 +122,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'utrennik-den-materi-2022',
-    date: 'октябрь 2022',
+    isoDate: '2022-10-16',
+    date: '16 октября 2022',
     year: '2022',
     category: 'Семья и дети',
     title: 'Утренник, посвящённый Дню матери',
@@ -150,7 +153,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'vystavka-pravoslavnoj-knigi-2022',
-    date: 'октябрь 2022',
+    isoDate: '2022-10-14',
+    date: '14 октября 2022',
     year: '2022',
     category: 'Просвещение и паломничество',
     title: 'Выставка православной книги на празднование Покрова Пресвятой Богородицы и Дня матери',
@@ -180,7 +184,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'urok-nravstvennosti-2022',
-    date: 'октябрь 2022',
+    isoDate: '2022-10-12',
+    date: '12 октября 2022',
     year: '2022',
     category: 'Семья и дети',
     title: 'День матери. Урок нравственности',
@@ -196,7 +201,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'den-chasti-111-brigada-2022',
-    date: 'октябрь 2022',
+    isoDate: '2022-10-08',
+    date: '8 октября 2022',
     year: '2022',
     category: 'Община и служение',
     title: 'День части в 111-й гвардейской артиллерийской бригаде',
@@ -212,7 +218,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'palomnichestvo-minsk-2022',
-    date: 'сентябрь 2022',
+    isoDate: '2022-09-24',
+    date: '24 сентября 2022',
     year: '2022',
     category: 'Просвещение и паломничество',
     title: 'Паломническая поездка к православным святыням г. Минска',
@@ -253,7 +260,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'bratstvo-2022',
-    date: 'сентябрь 2022',
+    isoDate: '2022-09-18',
+    date: '18 сентября 2022',
     year: '2022',
     category: 'Община и служение',
     title: 'Братство прихода',
@@ -269,7 +277,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'voskresnaya-shkola-2022',
-    date: 'сентябрь 2022',
+    isoDate: '2022-09-04',
+    date: '4 сентября 2022',
     year: '2022',
     category: 'Семья и дети',
     title: 'Открытие нового учебного года в воскресной школе',
@@ -285,7 +294,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'sestrichestvo-2022',
-    date: 'май 2022',
+    isoDate: '2022-05-15',
+    date: '15 мая 2022',
     year: '2022',
     category: 'Община и служение',
     title: 'Сестричество милосердия прихода',
@@ -301,7 +311,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'den-zhen-mironosic-2022',
-    date: 'май 2022',
+    isoDate: '2022-05-08',
+    date: '8 мая 2022',
     year: '2022',
     category: 'Праздники',
     title: 'День жён-мироносиц',
@@ -317,7 +328,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'verbnoe-voskresenie-2022',
-    date: 'апрель 2022',
+    isoDate: '2022-04-17',
+    date: '17 апреля 2022',
     year: '2022',
     category: 'Праздники',
     title: 'Вход Господень в Иерусалим (Вербное воскресенье)',
@@ -333,7 +345,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'peredacha-literatury-2022',
-    date: 'апрель 2022',
+    isoDate: '2022-04-10',
+    date: '10 апреля 2022',
     year: '2022',
     category: 'Просвещение и паломничество',
     title: 'Передача духовной литературы в библиотеку',
@@ -349,7 +362,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'den-semi-2021',
-    date: 'май 2021',
+    isoDate: '2021-05-15',
+    date: '15 мая 2021',
     year: '2021',
     category: 'Семья и дети',
     title: 'Празднование Дня семьи в приходе',
@@ -365,7 +379,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'okormlenie-voennyh-2021',
-    date: 'февраль 2021',
+    isoDate: '2021-02-23',
+    date: '23 февраля 2021',
     year: '2021',
     category: 'Община и служение',
     title: 'Духовное окормление военнослужащих',
@@ -381,7 +396,8 @@ window.PARISH_EVENTS = [
   },
   {
     id: 'den-pamyati-iverskoj-2020',
-    date: 'октябрь 2020',
+    isoDate: '2020-10-26',
+    date: '26 октября 2020',
     year: '2020',
     category: 'Праздники',
     title: 'Престольный праздник: День памяти Иверской иконы Божией Матери',
