@@ -482,6 +482,63 @@ html[data-theme="dark"] {
 			}
 		}
 	}
+	.announcements-dialog {
+		background: var(--bg-surface);
+		border-color: var(--border-subtle);
+		box-shadow: 0 24px 64px rgba(0, 0, 0, .65);
+	}
+	.announcements-header {
+		background: var(--bg-surface-warm);
+		border-bottom-color: var(--border-subtle);
+		h2 {
+			color: var(--text-heading);
+		}
+	}
+	.announcements-header-icon {
+		background: rgba(255, 189, 105, .18);
+		color: var(--accent-link);
+	}
+	.announcements-close-btn {
+		background: var(--bg-surface);
+		border-color: var(--border-subtle);
+		color: var(--text-heading);
+		&:hover {
+			background: var(--accent-gold);
+			border-color: var(--accent-gold);
+			color: #141312;
+		}
+	}
+	.announcement-card {
+		background: var(--bg-surface-warm);
+		border-color: var(--border-warm);
+	}
+	.announcement-tag {
+		background: rgba(255, 189, 105, .18);
+		color: var(--accent-link);
+	}
+	.announcement-date {
+		color: var(--text-muted);
+	}
+	.announcement-title {
+		color: var(--text-heading);
+	}
+	.announcement-text p {
+		color: var(--text-body);
+	}
+	.announcement-note {
+		background: rgba(255, 255, 255, .06);
+		color: var(--text-muted) !important;
+	}
+	.announcement-link {
+		color: var(--accent-link);
+		&:hover {
+			color: var(--accent-link-hover);
+		}
+	}
+	.announcements-footer {
+		background: var(--bg-surface);
+		border-top-color: var(--border-subtle);
+	}
 	.probootstrap-copyright {
 		background: #100f0e;
 	}

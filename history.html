@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
     <link rel="preload" as="font" href="fonts/open-sans/OpenSans-cyrillic.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="font" href="fonts/miama-nueva/MiamaNueva.woff2" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="css/style.min.css?v=20261212r" />
+    <link rel="stylesheet" href="css/style.min.css?v=20261212s" />
   </head>
 
   <body>
@@ -35,6 +35,10 @@
           <div class="navbar-mobile-tools">
             <button type="button" class="nav-icon-btn js-open-search" aria-label="Поиск по сайту" title="Поиск по сайту">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <button type="button" class="nav-icon-btn nav-bell-btn js-open-announcements" aria-label="Объявления прихода" title="Объявления прихода" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span class="bell-badge" aria-hidden="true"></span>
             </button>
             <button type="button" class="nav-icon-btn js-toggle-theme" aria-label="Переключить тему" title="Переключить тему">
               <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -65,6 +69,10 @@
         <div class="navbar-desktop-tools">
           <button type="button" class="nav-icon-btn js-open-search" aria-label="Поиск по сайту" title="Поиск по сайту">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+          <button type="button" class="nav-icon-btn nav-bell-btn js-open-announcements" aria-label="Объявления прихода" title="Объявления прихода" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="bell-badge" aria-hidden="true"></span>
           </button>
           <button type="button" class="nav-icon-btn js-toggle-theme" aria-label="Переключить тему" title="Переключить тему">
             <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
@@ -261,15 +269,6 @@
             Приход храма святых благоверных князя Петра и княгини Февронии
             Муромских в г. Бресте
           </p>
-          <ul class="footer-nav" aria-label="Разделы сайта">
-            <li><a href="index.html">Главная</a></li>
-            <li><a href="history.html">История</a></li>
-            <li><a href="index.html#schedule">Расписание</a></li>
-            <li><a href="events.html">События</a></li>
-            <li><a href="gallery.html">Галерея</a></li>
-            <li><a href="articles.html">Статьи</a></li>
-            <li><a href="index.html#contact">Контакты</a></li>
-          </ul>
         </div>
         <div class="footer-bottom">
           <p class="copyright-text">&copy; 2022–<span class="js-current-year">2026</span></p>
@@ -282,9 +281,10 @@
       </div>
     </footer>
 
-    <script src="data/events.js?v=20261212r" defer></script>
-    <script src="data/gallery.js?v=20261212r" defer></script>
-    <script src="data/articles.js?v=20261212r" defer></script>
-    <script src="js/custom.min.js?v=20261212r" defer></script>
+    <script src="data/announcements.js?v=20261212s" defer></script>
+    <script src="data/events.js?v=20261212s" defer></script>
+    <script src="data/gallery.js?v=20261212s" defer></script>
+    <script src="data/articles.js?v=20261212s" defer></script>
+    <script src="js/custom.min.js?v=20261212s" defer></script>
   </body>
 </html>

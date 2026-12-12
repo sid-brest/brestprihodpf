@@ -605,7 +605,7 @@
 		View Metrics & Relevance Ranking
 	----------------------------------------*/
 	const ViewStats = (() => {
-		const KEY = 'parish-view-stats-v1';
+		const KEY = 'parish-view-stats-v2';
 		const loadStore = () => {
 			try {
 				const raw = localStorage.getItem(KEY);
@@ -2181,6 +2181,185 @@
 	};
 
 	/*----------------------------------------
+		Parish Announcements Modal + Navbar Bell
+	----------------------------------------*/
+	const initAnnouncements = () => {
+		const buttons = Array.from(document.querySelectorAll('.js-open-announcements'));
+		const list = Array.isArray(window.PARISH_ANNOUNCEMENTS)
+			? window.PARISH_ANNOUNCEMENTS.filter((item) => item && item.title)
+			: [];
+
+		if (!list.length) {
+			buttons.forEach((btn) => {
+				btn.hidden = true;
+			});
+			return;
+		}
+
+		const SEEN_KEY = 'parish-announcements-seen-v1';
+		const todayStr = (() => {
+			const d = new Date();
+			const m = String(d.getMonth() + 1).padStart(2, '0');
+			const day = String(d.getDate()).padStart(2, '0');
+			return `${d.getFullYear()}-${m}-${day}`;
+		})();
+		const signature = list.map((item) => String(item.id || item.title)).join('|');
+		const seenToken = `${todayStr}::${signature}`;
+
+		const isSeenToday = () => {
+			try {
+				return localStorage.getItem(SEEN_KEY) === seenToken;
+			} catch {
+				return false;
+			}
+		};
+
+		const markSeenToday = () => {
+			try {
+				localStorage.setItem(SEEN_KEY, seenToken);
+			} catch {
+				// ignore storage errors
+			}
+			syncBellButtons(false);
+		};
+
+		const syncBellButtons = (unread) => {
+			const countText = String(list.length);
+			const label = `Объявления прихода (${list.length})`;
+			buttons.forEach((btn) => {
+				btn.hidden = false;
+				btn.classList.toggle('is-unread', unread);
+				btn.setAttribute('aria-label', label);
+				btn.setAttribute('title', label);
+				const badge = btn.querySelector('.bell-badge');
+				if (badge) {
+					badge.textContent = countText;
+				}
+			});
+		};
+
+		let modal = null;
+		let lastTrigger = null;
+
+		const renderAnnouncementCard = (item) => {
+			const imagesHtml =
+				Array.isArray(item.images) && item.images.length
+					? `<div class="announcement-icons">${item.images
+							.map(
+								(img) =>
+									`<img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt || '')}" width="88" height="110" loading="lazy" decoding="async" />`
+							)
+							.join('')}</div>`
+					: '';
+
+			const metaParts = [];
+			if (item.tag) metaParts.push(`<span class="announcement-tag">${escapeHtml(item.tag)}</span>`);
+			if (item.date) metaParts.push(`<span class="announcement-date">${escapeHtml(item.date)}</span>`);
+
+			const paragraphsHtml = (Array.isArray(item.paragraphs) ? item.paragraphs : [])
+				.map((p) => `<p>${escapeHtml(p)}</p>`)
+				.join('');
+
+			const noteHtml = item.note ? `<p class="announcement-note">${escapeHtml(item.note)}</p>` : '';
+
+			const linkHtml =
+				item.linkHref && item.linkText
+					? `<a class="announcement-link" href="${escapeHtml(item.linkHref)}">${escapeHtml(item.linkText)} <span aria-hidden="true">&rarr;</span></a>`
+					: '';
+
+			return (
+				'<article class="announcement-card">' +
+					(metaParts.length ? `<div class="announcement-meta">${metaParts.join('')}</div>` : '') +
+					`<h3 class="announcement-title">${escapeHtml(item.title)}</h3>` +
+					imagesHtml +
+					`<div class="announcement-text">${paragraphsHtml}${noteHtml}</div>` +
+					linkHtml +
+				'</article>'
+			);
+		};
+
+		const ensureModal = () => {
+			if (modal) return;
+			modal = document.createElement('div');
+			modal.className = 'announcements-modal';
+			modal.setAttribute('role', 'dialog');
+			modal.setAttribute('aria-modal', 'true');
+			modal.setAttribute('aria-labelledby', 'announcements-modal-title');
+			modal.innerHTML =
+				'<div class="announcements-dialog">' +
+					'<div class="announcements-header">' +
+						'<div class="announcements-heading">' +
+							'<span class="announcements-header-icon" aria-hidden="true">' +
+								'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>' +
+							'</span>' +
+							'<h2 id="announcements-modal-title">Объявления прихода</h2>' +
+							`<span class="announcements-count" aria-hidden="true">${list.length}</span>` +
+						'</div>' +
+						'<button type="button" class="announcements-close-btn" aria-label="Закрыть объявления">' + SVG.close + '</button>' +
+					'</div>' +
+					`<div class="announcements-body">${list.map(renderAnnouncementCard).join('')}</div>` +
+					'<div class="announcements-footer">' +
+						'<button type="button" class="btn-outline-parish js-close-announcements">Закрыть</button>' +
+					'</div>' +
+				'</div>';
+			document.body.appendChild(modal);
+
+			modal.querySelector('.announcements-close-btn').addEventListener('click', close);
+			modal.querySelector('.js-close-announcements').addEventListener('click', close);
+			modal.addEventListener('click', (e) => {
+				if (e.target === modal) close();
+			});
+			modal.querySelectorAll('.announcement-link').forEach((link) => {
+				link.addEventListener('click', () => close());
+			});
+		};
+
+		const open = (trigger) => {
+			ensureModal();
+			lastTrigger = trigger || null;
+			document.body.classList.add('modal-open');
+			modal.classList.add('is-open');
+			markSeenToday();
+			const closeBtn = modal.querySelector('.announcements-close-btn');
+			if (closeBtn) {
+				setTimeout(() => closeBtn.focus(), 20);
+			}
+		};
+
+		const close = () => {
+			if (!modal || !modal.classList.contains('is-open')) return;
+			modal.classList.remove('is-open');
+			if (!document.querySelector('.search-modal.is-open, .media-modal.is-open')) {
+				document.body.classList.remove('modal-open');
+			}
+			if (lastTrigger && typeof lastTrigger.focus === 'function') {
+				lastTrigger.focus();
+			}
+		};
+
+		const unread = !isSeenToday();
+		syncBellButtons(unread);
+
+		buttons.forEach((btn) => {
+			btn.addEventListener('click', () => open(btn));
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+				close();
+			}
+		});
+
+		if (unread) {
+			setTimeout(() => {
+				if (!document.querySelector('.search-modal.is-open, .media-modal.is-open')) {
+					open(null);
+				}
+			}, 450);
+		}
+	};
+
+	/*----------------------------------------
 		Floating circular Back-to-Top button
 	----------------------------------------*/
 	const initBackToTop = () => {
@@ -2223,6 +2402,7 @@
 		initTheme();
 		initCurrentYear();
 		initGlobalSearch();
+		initAnnouncements();
 		initBackToTop();
 		initScheduleToday();
 		initScheduleShare();
