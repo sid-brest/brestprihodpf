@@ -1015,11 +1015,13 @@
 		const photosCount = Array.isArray(ev.photos) ? ev.photos.length : 0;
 		const videosCount = Array.isArray(ev.videos) ? ev.videos.length : 0;
 		if (photosCount > 1) {
-			badges.push(`<span class="media-badge">${SVG.photo}${photosCount} фото</span>`);
+			badges.push(
+				`<span class="media-badge media-badge-icon" title="Фотографий: ${photosCount}" aria-label="Фотографий: ${photosCount}">${SVG.photo}<span>${photosCount}</span></span>`
+			);
 		}
 		if (videosCount > 0) {
 			badges.push(
-				`<span class="media-badge">${SVG.video}${videosCount > 1 ? `${videosCount} видео` : 'Видео'}</span>`
+				`<span class="media-badge media-badge-icon" title="Видео: ${videosCount}" aria-label="Видео: ${videosCount}">${SVG.video}<span>${videosCount}</span></span>`
 			);
 		}
 		return badges.length ? `<div class="media-badges">${badges.join('')}</div>` : '';
@@ -1195,7 +1197,7 @@
 							`<h2><a href="${href}">${escapeHtml(featured.title)}</a></h2>` +
 							`<p class="event-excerpt">${escapeHtml(featured.excerpt)}</p>` +
 							ViewStats.renderCardStats(fStats) +
-							`<a class="btn btn-primary btn-lg" href="${href}">Подробнее о событии</a>` +
+							`<a class="btn btn-primary btn-lg" href="${href}">Подробнее</a>` +
 						'</div>' +
 					'</article>';
 			}
