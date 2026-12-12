@@ -40,7 +40,7 @@ window.PARISH_GALLERY = [
     demo: true,
     youtube: '', // Вставьте ссылку с YouTube-канала прихода (работают и видео «Доступ по ссылке» / Unlisted)
     poster: 'img/hero_bg_1-1400.webp',
-    duration: '00:15 · Демо',
+    duration: 'Видео',
     caption: 'Тестовый ролик-заглушка. Как только видео на YouTube-канале прихода откроют, достаточно вставить ссылку в data/gallery.js — плеер сразу переключится на YouTube.'
   },
   {
@@ -56,7 +56,7 @@ window.PARISH_GALLERY = [
     demo: true,
     youtube: '',
     poster: 'img/hero_bg_5-1400.webp',
-    duration: '00:15 · Демо',
+    duration: 'Видео',
     caption: 'Тестовый ролик-заглушка: демонстрирует работу встроенного видеоплеера в модальном окне без ухода на сторонние сайты.'
   },
   {
@@ -72,7 +72,7 @@ window.PARISH_GALLERY = [
     demo: true,
     youtube: '',
     poster: 'img/hero_bg_7-1400.webp',
-    duration: '00:15 · Демо',
+    duration: 'Видео',
     caption: 'Тестовый ролик-заглушка для согласования дизайна галереи с заказчиком.'
   },
   {

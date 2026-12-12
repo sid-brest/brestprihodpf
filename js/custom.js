@@ -671,23 +671,14 @@
 			return copy.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
 		};
 
-		const renderCardStats = (stats) => {
-			const hot =
-				stats.recentViews >= 50
-					? `<span class="stat-item stat-hot" title="Активно смотрели за последние 7 дней">${SVG.trend}+${fmt(stats.recentViews)} за нед.</span>`
-					: '';
-			return (
-				'<div class="card-stats" aria-label="Уникальные просмотры">' +
-					`<span class="stat-item" title="Уникальные просмотры">${SVG.eye}${fmt(stats.uniqueViews)}</span>` +
-					hot +
-				'</div>'
-			);
-		};
+		const renderCardStats = (stats) =>
+			'<div class="card-stats" aria-label="Уникальные просмотры">' +
+				`<span class="stat-item" title="Уникальные просмотры">${SVG.eye}${fmt(stats.uniqueViews)}</span>` +
+			'</div>';
 
 		const renderDetailStats = (stats) =>
-			'<div class="detail-stats-bar" aria-label="Статистика просмотров">' +
+			'<div class="detail-stats-bar" aria-label="Уникальные просмотры">' +
 				`<span class="detail-stat-chip" title="Уникальные просмотры">${SVG.eye}<span>Просмотров:</span> <strong>${fmt(stats.uniqueViews)}</strong></span>` +
-				`<span class="detail-stat-chip is-accent" title="Активные просмотры за последние 7 дней">${SVG.trend}<span>За неделю:</span> <strong>+${fmt(stats.recentViews)}</strong></span>` +
 			'</div>';
 
 		return { get, record, getTopIds, sortItems, renderCardStats, renderDetailStats, fmt };
