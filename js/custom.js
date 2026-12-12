@@ -580,8 +580,12 @@
 			'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>',
 		next:
 			'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+		copy:
+			'<svg class="schedule-action-icon schedule-icon-default" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
 		share:
-			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>',
+			'<svg class="schedule-action-icon schedule-icon-default" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>',
+		checkAction:
+			'<svg class="schedule-action-icon schedule-icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
 		check:
 			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
 		eye:
@@ -944,14 +948,56 @@
 	})();
 
 	/*----------------------------------------
-		Share / Copy current page URL button
+		Copy (desktop) & Share (mobile) page URL action (matches schedule buttons)
 	----------------------------------------*/
-	const bindShareButton = (btn, statusEl, shareTitle) => {
-		if (!btn) return;
+	const renderPageShareHtml = (copyLabel, shareLabel) =>
+		'<div class="detail-share-wrap" id="detail-share-actions">' +
+			`<button type="button" class="schedule-action-btn schedule-btn-copy" id="detail-copy-btn" title="${escapeHtml(copyLabel)}" aria-label="${escapeHtml(copyLabel)}">` +
+				SVG.copy +
+				SVG.checkAction +
+			'</button>' +
+			`<button type="button" class="schedule-action-btn schedule-btn-share" id="detail-share-btn" title="${escapeHtml(shareLabel)}" aria-label="${escapeHtml(shareLabel)}">` +
+				SVG.share +
+				SVG.checkAction +
+			'</button>' +
+			'<span class="schedule-copy-toast" id="detail-share-status" role="status" aria-live="polite"></span>' +
+		'</div>';
+
+	const bindPageShareActions = (shareTitle) => {
+		const wrap = document.getElementById('detail-share-actions');
+		const copyBtn = document.getElementById('detail-copy-btn');
+		const shareBtn = document.getElementById('detail-share-btn');
+		const statusEl = document.getElementById('detail-share-status');
+		if (!wrap || !copyBtn || !shareBtn) return;
+
+		if (isTouchDevice()) {
+			wrap.classList.add('is-mobile-share');
+		}
+
 		let resetTimer = null;
-		btn.addEventListener('click', async () => {
+		const showCopied = (btn) => {
+			btn.classList.add('is-copied');
+			if (statusEl) {
+				statusEl.textContent = 'Ссылка скопирована';
+				statusEl.classList.add('is-visible');
+			}
+			if (resetTimer) clearTimeout(resetTimer);
+			resetTimer = setTimeout(() => {
+				copyBtn.classList.remove('is-copied');
+				shareBtn.classList.remove('is-copied');
+				if (statusEl) statusEl.classList.remove('is-visible');
+			}, 2200);
+		};
+
+		copyBtn.addEventListener('click', async () => {
+			if (await copyString(window.location.href)) {
+				showCopied(copyBtn);
+			}
+		});
+
+		shareBtn.addEventListener('click', async () => {
 			const url = window.location.href;
-			if (isTouchDevice() && typeof navigator.share === 'function') {
+			if (typeof navigator.share === 'function') {
 				try {
 					await navigator.share({ title: shareTitle || document.title, url });
 					return;
@@ -960,16 +1006,7 @@
 				}
 			}
 			if (await copyString(url)) {
-				btn.classList.add('is-copied');
-				if (statusEl) {
-					statusEl.textContent = 'Ссылка скопирована';
-					statusEl.classList.add('is-visible');
-				}
-				if (resetTimer) clearTimeout(resetTimer);
-				resetTimer = setTimeout(() => {
-					btn.classList.remove('is-copied');
-					if (statusEl) statusEl.classList.remove('is-visible');
-				}, 2200);
+				showCopied(shareBtn);
 			}
 		});
 	};
@@ -1274,10 +1311,7 @@
 						'<div class="detail-meta-left">' +
 							`<span class="event-date">${escapeHtml(ev.date)}</span>` +
 						'</div>' +
-						'<div class="detail-share-wrap">' +
-							`<button type="button" class="schedule-action-btn" id="detail-share-btn" title="Поделиться ссылкой" aria-label="Поделиться ссылкой на событие">${SVG.share}</button>` +
-							'<span class="schedule-copy-toast" id="detail-share-status" role="status" aria-live="polite"></span>' +
-						'</div>' +
+						renderPageShareHtml('Скопировать ссылку на событие', 'Поделиться событием') +
 					'</div>' +
 					`<h1>${escapeHtml(ev.title)}</h1>` +
 					`<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` +
@@ -1335,11 +1369,7 @@
 			});
 		});
 
-		bindShareButton(
-			document.getElementById('detail-share-btn'),
-			document.getElementById('detail-share-status'),
-			ev.title
-		);
+		bindPageShareActions(ev.title);
 	};
 
 	/*----------------------------------------
@@ -1589,10 +1619,7 @@
 							(art.readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(art.readTime)}</span>` : '') +
 							(art.author ? `<span class="meta-dot">·</span><span>${escapeHtml(art.author)}</span>` : '') +
 						'</div>' +
-						'<div class="detail-share-wrap">' +
-							`<button type="button" class="schedule-action-btn" id="detail-share-btn" title="Поделиться статьёй" aria-label="Поделиться ссылкой на статью">${SVG.share}</button>` +
-							'<span class="schedule-copy-toast" id="detail-share-status" role="status" aria-live="polite"></span>' +
-						'</div>' +
+						renderPageShareHtml('Скопировать ссылку на статью', 'Поделиться статьёй') +
 					'</div>' +
 					`<h1>${escapeHtml(art.title)}</h1>` +
 					`<p class="detail-lead">${escapeHtml(art.excerpt)}</p>` +
@@ -1622,11 +1649,7 @@
 			});
 		});
 
-		bindShareButton(
-			document.getElementById('detail-share-btn'),
-			document.getElementById('detail-share-status'),
-			art.title
-		);
+		bindPageShareActions(art.title);
 	};
 
 	/*----------------------------------------

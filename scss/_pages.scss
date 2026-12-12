@@ -1325,6 +1325,14 @@ mark.page-search-hit.is-current {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
+	&.is-mobile-share {
+		.schedule-btn-copy {
+			display: none;
+		}
+		.schedule-btn-share {
+			display: inline-flex;
+		}
+	}
 }
 
 .detail-cover {
