@@ -159,6 +159,18 @@ html[data-theme="dark"] .nav-icon-btn {
 		z-index: 0;
 		pointer-events: none;
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		&[data-parallax] > .section-bg-img {
+			top: -100px;
+			bottom: auto;
+			height: calc(100% + 200px);
+			will-change: transform;
+			@media screen and (max-width: $screen-sm - 1) {
+				top: -65px;
+				height: calc(100% + 130px);
+			}
+		}
+	}
 	> .container {
 		position: relative;
 		z-index: 2;

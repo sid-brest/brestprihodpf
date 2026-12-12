@@ -308,11 +308,11 @@
 	};
 
 	/*----------------------------------------
-		Lightweight desktop parallax (GPU-composited)
+		Smooth GPU-composited scroll parallax (desktop + mobile)
 	----------------------------------------*/
 	const initParallax = () => {
-		if (isTouchDevice() || prefersReducedMotion()) return;
-		const items = Array.from(document.querySelectorAll('.probootstrap-section-bg[data-parallax]'))
+		if (prefersReducedMotion()) return;
+		const items = Array.from(document.querySelectorAll('[data-parallax]'))
 			.map((el) => ({ el, img: el.querySelector('.section-bg-img') }))
 			.filter((item) => item.img);
 		if (!items.length) return;
@@ -320,13 +320,17 @@
 		let ticking = false;
 		const update = () => {
 			ticking = false;
-			const vh = window.innerHeight;
+			const vh = window.innerHeight || 1;
+			const isSmall = window.innerWidth < 768;
+			const maxShift = isSmall ? 65 : 105;
+			const factor = isSmall ? 120 : 200;
+
 			// Read phase
 			const shifts = items.map(({ el }) => {
 				const rect = el.getBoundingClientRect();
-				if (rect.bottom < 0 || rect.top > vh) return null;
+				if (rect.bottom < -120 || rect.top > vh + 120) return null;
 				const progress = (rect.top + rect.height / 2 - vh / 2) / vh;
-				return Math.round(progress * -50);
+				return Math.max(-maxShift, Math.min(maxShift, Math.round(progress * -factor)));
 			});
 			// Write phase
 			for (let i = 0; i < items.length; i++) {
@@ -345,9 +349,8 @@
 
 		window.addEventListener('scroll', schedule, { passive: true });
 		window.addEventListener('resize', schedule, { passive: true });
-		if (window.location.hash) {
-			window.addEventListener('load', schedule, { once: true });
-		}
+		window.addEventListener('load', schedule, { once: true });
+		update();
 	};
 
 	/*----------------------------------------

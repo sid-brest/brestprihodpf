@@ -351,19 +351,15 @@ a {
 		z-index: 0;
 		pointer-events: none;
 	}
-	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-		&.section-bg-staff {
-			background-image: url('../img/hero_bg_5.webp');
-			background-attachment: fixed;
-			> .section-bg-img {
-				display: none;
-			}
-		}
-		&.section-bg-schedule {
-			background-image: url('../img/hero_bg_6.webp');
-			background-attachment: fixed;
-			> .section-bg-img {
-				display: none;
+	@media (prefers-reduced-motion: no-preference) {
+		&[data-parallax] > .section-bg-img {
+			top: -110px;
+			bottom: auto;
+			height: calc(100% + 220px);
+			will-change: transform;
+			@media screen and (max-width: $screen-sm - 1) {
+				top: -70px;
+				height: calc(100% + 140px);
 			}
 		}
 	}
