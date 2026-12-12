@@ -583,8 +583,114 @@
 		share:
 			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>',
 		check:
-			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+			'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+		eye:
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+		users:
+			'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+		flame:
+			'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+		trend:
+			'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
 	};
+
+	/*----------------------------------------
+		View Metrics & Relevance Ranking
+	----------------------------------------*/
+	const ViewStats = (() => {
+		const KEY = 'parish-view-stats-v1';
+		const loadStore = () => {
+			try {
+				const raw = localStorage.getItem(KEY);
+				return raw ? JSON.parse(raw) : {};
+			} catch {
+				return {};
+			}
+		};
+		const saveStore = (store) => {
+			try {
+				localStorage.setItem(KEY, JSON.stringify(store));
+			} catch {
+				// ignore storage limits
+			}
+		};
+
+		const fmt = (n) => Number(n || 0).toLocaleString('ru-RU');
+
+		const get = (type, item) => {
+			const store = loadStore();
+			const entry = store[`${type}:${item.id}`] || { views: 0, seen: false };
+			const views = (item.views || 0) + (entry.views || 0);
+			const uniqueViews = (item.uniqueViews || 0) + (entry.seen ? 1 : 0);
+			const recentViews = (item.recentViews || 0) + (entry.views || 0);
+			const ts = item.isoDate ? Date.parse(item.isoDate) : 0;
+			const yearBonus = ts ? Math.max(0, (ts - Date.parse('2020-01-01')) / 86400000) * 0.18 : 0;
+			const mediaBonus =
+				(Array.isArray(item.photos) && item.photos.length > 1 ? 50 : 0) +
+				(Array.isArray(item.videos) && item.videos.length > 0 ? 75 : 0);
+			const relevanceScore = recentViews * 4.2 + uniqueViews * 0.45 + yearBonus + mediaBonus;
+			return { views, uniqueViews, recentViews, relevanceScore };
+		};
+
+		const record = (type, item) => {
+			if (!item || !item.id) return get(type, item || {});
+			const store = loadStore();
+			const k = `${type}:${item.id}`;
+			const entry = store[k] || { views: 0, seen: false };
+			entry.views = (entry.views || 0) + 1;
+			entry.seen = true;
+			store[k] = entry;
+			saveStore(store);
+			return get(type, item);
+		};
+
+		const getTopIds = (type, list, count = 3) =>
+			new Set(
+				[...list]
+					.sort((a, b) => get(type, b).views - get(type, a).views)
+					.slice(0, count)
+					.map((item) => item.id)
+			);
+
+		const sortItems = (type, list, mode) => {
+			const copy = [...list];
+			if (mode === 'oldest') {
+				return copy.sort((a, b) => (a.isoDate || '').localeCompare(b.isoDate || ''));
+			}
+			if (mode === 'popular') {
+				return copy.sort((a, b) => get(type, b).views - get(type, a).views);
+			}
+			if (mode === 'relevant') {
+				return copy.sort((a, b) => get(type, b).relevanceScore - get(type, a).relevanceScore);
+			}
+			// default: newest first
+			return copy.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
+		};
+
+		const renderCardStats = (stats) => {
+			const hot =
+				stats.recentViews >= 50
+					? `<span class="stat-item stat-hot" title="Активно смотрели за последние 7 дней">${SVG.trend}+${fmt(stats.recentViews)} за нед.</span>`
+					: '';
+			return (
+				'<div class="card-stats" aria-label="Статистика просмотров">' +
+					`<span class="stat-item" title="Всего просмотров">${SVG.eye}${fmt(stats.views)}</span>` +
+					`<span class="stat-item" title="Уникальные просмотры">${SVG.users}${fmt(stats.uniqueViews)} уник.</span>` +
+					hot +
+				'</div>'
+			);
+		};
+
+		const renderDetailStats = (stats, isPopular) =>
+			'<div class="detail-stats-bar" aria-label="Статистика просмотров">' +
+				(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
+				`<span class="detail-stat-chip" title="Всего просмотров">${SVG.eye}<span>Просмотров:</span> <strong>${fmt(stats.views)}</strong></span>` +
+				`<span class="detail-stat-chip" title="Уникальные посетители">${SVG.users}<span>Уникальных:</span> <strong>${fmt(stats.uniqueViews)}</strong></span>` +
+				`<span class="detail-stat-chip is-accent" title="Активные просмотры за последние 7 дней">${SVG.trend}<span>За неделю:</span> <strong>+${fmt(stats.recentViews)}</strong></span>` +
+			'</div>';
+
+		return { get, record, getTopIds, sortItems, renderCardStats, renderDetailStats, fmt };
+	})();
 
 	/*----------------------------------------
 		Universal In-Site Media Lightbox Modal (Photo + YouTube / HTML5 Video)
@@ -911,10 +1017,12 @@
 		});
 	};
 
-	const renderEventCardHtml = (ev) => {
+	const renderEventCardHtml = (ev, popularIds) => {
 		const href = `event.html?id=${encodeURIComponent(ev.id)}`;
 		const thumb = ev.thumb || ev.image;
 		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
+		const stats = ViewStats.get('event', ev);
+		const isPopular = popularIds && popularIds.has(ev.id);
 		return (
 			'<article class="event-card">' +
 				`<a class="event-card-media${portraitCls}" href="${href}" tabindex="-1">` +
@@ -924,79 +1032,51 @@
 				'<div class="event-card-body">' +
 					'<div class="event-meta">' +
 						`<span class="event-date">${escapeHtml(ev.date)}</span>` +
+						(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 					'</div>' +
 					`<h3><a href="${href}">${escapeHtml(ev.title)}</a></h3>` +
 					`<p class="event-excerpt">${escapeHtml(ev.excerpt)}</p>` +
+					ViewStats.renderCardStats(stats) +
 					`<a class="btn-outline-warm" href="${href}">Подробнее ${SVG.arrowRight}</a>` +
 				'</div>' +
 			'</article>'
 		);
 	};
 
+	const SORT_OPTIONS = [
+		{ key: 'newest', label: 'Сначала новые' },
+		{ key: 'popular', label: 'Популярные' },
+		{ key: 'relevant', label: 'По релевантности' },
+		{ key: 'oldest', label: 'Сначала старые' }
+	];
+
 	/*----------------------------------------
-		Events list page (events.html) — Date filter only
+		Events list page (events.html) — Clean sorting + view metrics
 	----------------------------------------*/
 	const initEventsPage = () => {
 		const root = document.getElementById('events-app');
 		const events = window.PARISH_EVENTS;
 		if (!root || !Array.isArray(events)) return;
 
-		let dateFrom = '';
-		let dateTo = '';
-		let sortDir = 'desc';
+		let sortMode = 'newest';
+		const popularIds = ViewStats.getTopIds('event', events, 3);
 
-		root.innerHTML =
-			'<div class="filter-toolbar">' +
-				'<div class="date-filter-group">' +
-					'<span class="date-filter-label">' +
-						'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>' +
-						'По дате:' +
-					'</span>' +
-					'<label class="date-field"><span>С</span><input type="date" id="events-date-from" class="date-input" aria-label="Дата начала периода" /></label>' +
-					'<label class="date-field"><span>По</span><input type="date" id="events-date-to" class="date-input" aria-label="Дата окончания периода" /></label>' +
-					'<button type="button" class="filter-pill" id="events-date-clear" style="display:none;">Сбросить</button>' +
-				'</div>' +
-				'<div class="date-filter-actions">' +
-					'<button type="button" class="filter-pill" id="events-sort-btn">Сначала новые</button>' +
-					'<span class="filter-summary" id="events-count-summary"></span>' +
-				'</div>' +
-			'</div>' +
-			'<div id="events-list-content"></div>';
+		const render = () => {
+			const sorted = ViewStats.sortItems('event', events, sortMode);
+			const showFeatured = sortMode === 'newest' && sorted.length > 0;
+			const featured = showFeatured ? sorted[0] : null;
+			const gridItems = showFeatured ? sorted.slice(1) : sorted;
 
-		const fromInput = document.getElementById('events-date-from');
-		const toInput = document.getElementById('events-date-to');
-		const clearBtn = document.getElementById('events-date-clear');
-		const sortBtn = document.getElementById('events-sort-btn');
-		const summaryEl = document.getElementById('events-count-summary');
-		const contentEl = document.getElementById('events-list-content');
-
-		const renderList = () => {
-			const hasDateFilter = Boolean(dateFrom || dateTo);
-			clearBtn.style.display = hasDateFilter ? '' : 'none';
-			sortBtn.textContent = sortDir === 'desc' ? 'Сначала новые' : 'Сначала старые';
-
-			const filtered = events
-				.filter((e) => {
-					const iso = e.isoDate || '';
-					if (dateFrom && iso && iso < dateFrom) return false;
-					if (dateTo && iso && iso > dateTo) return false;
-					return true;
-				})
-				.sort((a, b) => {
-					const da = a.isoDate || '';
-					const db = b.isoDate || '';
-					return sortDir === 'desc' ? db.localeCompare(da) : da.localeCompare(db);
-				});
-
-			summaryEl.textContent = `Событий: ${filtered.length}`;
-
-			const showFeatured = !hasDateFilter && sortDir === 'desc' && filtered.length > 0;
-			const featured = showFeatured ? filtered[0] : null;
-			const gridItems = showFeatured ? filtered.slice(1) : filtered;
+			const sortButtons = SORT_OPTIONS.map(
+				(opt) =>
+					`<button type="button" class="filter-pill${sortMode === opt.key ? ' is-active' : ''}" data-events-sort="${opt.key}">${opt.label}</button>`
+			).join('');
 
 			let featuredHtml = '';
 			if (featured) {
 				const href = `event.html?id=${encodeURIComponent(featured.id)}`;
+				const fStats = ViewStats.get('event', featured);
+				const isPop = popularIds.has(featured.id);
 				featuredHtml =
 					'<article class="event-featured">' +
 						`<a class="event-featured-media" href="${href}">` +
@@ -1006,56 +1086,41 @@
 						'<div class="event-featured-body">' +
 							'<div class="event-meta">' +
 								`<span class="event-date">${escapeHtml(featured.date)}</span>` +
+								(isPop ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 							'</div>' +
 							`<h2><a href="${href}">${escapeHtml(featured.title)}</a></h2>` +
 							`<p class="event-excerpt">${escapeHtml(featured.excerpt)}</p>` +
+							ViewStats.renderCardStats(fStats) +
 							`<a class="btn btn-primary btn-lg" href="${href}">Подробнее о событии</a>` +
 						'</div>' +
 					'</article>';
 			}
 
 			const gridHtml = gridItems.length
-				? `<div class="cards-grid">${gridItems.map(renderEventCardHtml).join('')}</div>`
-				: !featured
-					? '<div class="empty-state"><p>За выбранный период событий не найдено.</p><button type="button" class="btn-outline-warm" id="events-reset-btn">Показать все события</button></div>'
-					: '';
+				? `<div class="cards-grid">${gridItems.map((ev) => renderEventCardHtml(ev, popularIds)).join('')}</div>`
+				: '';
 
-			contentEl.innerHTML = featuredHtml + gridHtml;
+			root.innerHTML =
+				'<div class="filter-toolbar">' +
+					'<div class="sort-bar-left">' +
+						'<span class="sort-label">Сортировка:</span>' +
+						`<div class="filter-group" role="tablist" aria-label="Сортировка событий">${sortButtons}</div>` +
+					'</div>' +
+					`<span class="filter-summary">Событий: ${sorted.length}</span>` +
+				'</div>' +
+				featuredHtml +
+				gridHtml;
 
-			const resetBtn = document.getElementById('events-reset-btn');
-			if (resetBtn) {
-				resetBtn.addEventListener('click', () => {
-					dateFrom = '';
-					dateTo = '';
-					fromInput.value = '';
-					toInput.value = '';
-					renderList();
+			root.querySelectorAll('[data-events-sort]').forEach((btn) => {
+				btn.addEventListener('click', () => {
+					sortMode = btn.getAttribute('data-events-sort') || 'newest';
+					render();
 				});
-			}
-			attachAdaptiveMedia(contentEl);
+			});
+			attachAdaptiveMedia(root);
 		};
 
-		fromInput.addEventListener('change', () => {
-			dateFrom = fromInput.value || '';
-			renderList();
-		});
-		toInput.addEventListener('change', () => {
-			dateTo = toInput.value || '';
-			renderList();
-		});
-		clearBtn.addEventListener('click', () => {
-			dateFrom = '';
-			dateTo = '';
-			fromInput.value = '';
-			toInput.value = '';
-			renderList();
-		});
-		sortBtn.addEventListener('click', () => {
-			sortDir = sortDir === 'desc' ? 'asc' : 'desc';
-			renderList();
-		});
-
-		renderList();
+		render();
 	};
 
 	/*----------------------------------------
@@ -1069,6 +1134,9 @@
 		const params = new URLSearchParams(window.location.search);
 		const requestedId = params.get('id');
 		const ev = events.find((item) => item.id === requestedId) || events[0];
+		const stats = ViewStats.record('event', ev);
+		const popularIds = ViewStats.getTopIds('event', events, 3);
+		const isPopular = popularIds.has(ev.id);
 
 		document.title = `${ev.title} — События прихода свв. Петра и Февронии, Брест`;
 
@@ -1139,7 +1207,7 @@
 		const relatedHtml = related.length
 			? '<section class="related-section" aria-labelledby="related-events-heading">' +
 					'<h2 class="related-title" id="related-events-heading">Другие события прихода</h2>' +
-					`<div class="cards-grid">${related.map(renderEventCardHtml).join('')}</div>` +
+					`<div class="cards-grid">${related.map((item) => renderEventCardHtml(item, popularIds)).join('')}</div>` +
 				'</section>'
 			: '';
 
@@ -1157,6 +1225,7 @@
 					'</div>' +
 					`<h1>${escapeHtml(ev.title)}</h1>` +
 					`<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` +
+					ViewStats.renderDetailStats(stats, isPopular) +
 				'</header>' +
 				'<figure class="detail-cover">' +
 					`<button type="button" class="detail-cover-btn" data-event-photo="0" aria-label="Открыть фотографию в полном размере">` +
@@ -1320,12 +1389,14 @@
 	};
 
 	/*----------------------------------------
-		Articles list page (articles.html)
+		Articles list page (articles.html) — Clean sorting + view metrics
 	----------------------------------------*/
-	const renderArticleCardHtml = (art) => {
+	const renderArticleCardHtml = (art, popularIds) => {
 		const href = `article.html?id=${encodeURIComponent(art.id)}`;
 		const thumb = art.coverThumb || art.cover;
 		const portraitCls = isPortraitPath(thumb) ? ' is-portrait' : '';
+		const stats = ViewStats.get('article', art);
+		const isPopular = popularIds && popularIds.has(art.id);
 		return (
 			'<article class="article-card">' +
 				`<a class="article-card-media${portraitCls}" href="${href}" tabindex="-1">` +
@@ -1333,12 +1404,13 @@
 				'</a>' +
 				'<div class="article-card-body">' +
 					'<div class="article-meta">' +
-						`<span class="event-tag">${escapeHtml(art.category)}</span>` +
-						`<span>${escapeHtml(art.date)}</span>` +
-						(art.readTime ? `<span>· ${escapeHtml(art.readTime)}</span>` : '') +
+						`<span class="event-date">${escapeHtml(art.date)}</span>` +
+						(art.readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(art.readTime)}</span>` : '') +
+						(isPopular ? `<span class="popular-pill">${SVG.flame} Популярное</span>` : '') +
 					'</div>' +
 					`<h2><a href="${href}">${escapeHtml(art.title)}</a></h2>` +
 					`<p class="article-excerpt">${escapeHtml(art.excerpt)}</p>` +
+					ViewStats.renderCardStats(stats) +
 					`<a class="btn-outline-warm" href="${href}">Читать статью ${SVG.arrowRight}</a>` +
 				'</div>' +
 			'</article>'
@@ -1350,29 +1422,29 @@
 		const articles = window.PARISH_ARTICLES;
 		if (!root || !Array.isArray(articles)) return;
 
-		const categories = Array.from(new Set(articles.map((a) => a.category).filter(Boolean)));
-		let activeCat = 'all';
+		let sortMode = 'newest';
+		const popularIds = ViewStats.getTopIds('article', articles, 3);
 
 		const render = () => {
-			const filtered = activeCat === 'all' ? articles : articles.filter((a) => a.category === activeCat);
-			const buttons = [
-				`<button type="button" class="filter-pill${activeCat === 'all' ? ' is-active' : ''}" data-article-cat="all">Все статьи</button>`,
-				...categories.map(
-					(cat) =>
-						`<button type="button" class="filter-pill${activeCat === cat ? ' is-active' : ''}" data-article-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
-				)
-			].join('');
+			const sorted = ViewStats.sortItems('article', articles, sortMode);
+			const sortButtons = SORT_OPTIONS.map(
+				(opt) =>
+					`<button type="button" class="filter-pill${sortMode === opt.key ? ' is-active' : ''}" data-articles-sort="${opt.key}">${opt.label}</button>`
+			).join('');
 
 			root.innerHTML =
 				'<div class="filter-toolbar">' +
-					`<div class="filter-group" role="tablist" aria-label="Рубрики статей">${buttons}</div>` +
-					`<span class="filter-summary">Статей: ${filtered.length}</span>` +
+					'<div class="sort-bar-left">' +
+						'<span class="sort-label">Сортировка:</span>' +
+						`<div class="filter-group" role="tablist" aria-label="Сортировка статей">${sortButtons}</div>` +
+					'</div>' +
+					`<span class="filter-summary">Статей: ${sorted.length}</span>` +
 				'</div>' +
-				`<div class="articles-grid">${filtered.map(renderArticleCardHtml).join('')}</div>`;
+				`<div class="articles-grid">${sorted.map((art) => renderArticleCardHtml(art, popularIds)).join('')}</div>`;
 
-			root.querySelectorAll('[data-article-cat]').forEach((btn) => {
+			root.querySelectorAll('[data-articles-sort]').forEach((btn) => {
 				btn.addEventListener('click', () => {
-					activeCat = btn.getAttribute('data-article-cat') || 'all';
+					sortMode = btn.getAttribute('data-articles-sort') || 'newest';
 					render();
 				});
 			});
@@ -1393,6 +1465,9 @@
 		const params = new URLSearchParams(window.location.search);
 		const requestedId = params.get('id');
 		const art = articles.find((item) => item.id === requestedId) || articles[0];
+		const stats = ViewStats.record('article', art);
+		const popularIds = ViewStats.getTopIds('article', articles, 3);
+		const isPopular = popularIds.has(art.id);
 
 		document.title = `${art.title} — Духовное чтение | Приход свв. Петра и Февронии`;
 
@@ -1452,7 +1527,7 @@
 		const relatedHtml = related.length
 			? '<section class="related-section" aria-labelledby="related-articles-heading">' +
 					'<h2 class="related-title" id="related-articles-heading">Читайте также</h2>' +
-					`<div class="articles-grid">${related.map(renderArticleCardHtml).join('')}</div>` +
+					`<div class="articles-grid">${related.map((item) => renderArticleCardHtml(item, popularIds)).join('')}</div>` +
 				'</section>'
 			: '';
 
@@ -1466,10 +1541,9 @@
 				'<header class="detail-header">' +
 					'<div class="detail-meta-row">' +
 						'<div class="detail-meta-left">' +
-							`<span class="event-tag">${escapeHtml(art.category)}</span>` +
-							`<span>${escapeHtml(art.date)}</span>` +
-							(art.readTime ? `<span>· ${escapeHtml(art.readTime)}</span>` : '') +
-							(art.author ? `<span>· ${escapeHtml(art.author)}</span>` : '') +
+							`<span class="event-date">${escapeHtml(art.date)}</span>` +
+							(art.readTime ? `<span class="meta-dot">·</span><span>${escapeHtml(art.readTime)}</span>` : '') +
+							(art.author ? `<span class="meta-dot">·</span><span>${escapeHtml(art.author)}</span>` : '') +
 						'</div>' +
 						'<div class="detail-share-wrap">' +
 							`<button type="button" class="schedule-action-btn" id="detail-share-btn" title="Поделиться статьёй" aria-label="Поделиться ссылкой на статью">${SVG.share}</button>` +
@@ -1478,6 +1552,7 @@
 					'</div>' +
 					`<h1>${escapeHtml(art.title)}</h1>` +
 					`<p class="detail-lead">${escapeHtml(art.excerpt)}</p>` +
+					ViewStats.renderDetailStats(stats, isPopular) +
 				'</header>' +
 				`<figure class="detail-cover${isPortraitCover ? ' is-portrait' : ''}">` +
 					'<button type="button" class="detail-cover-btn" data-article-photo="0" aria-label="Открыть иллюстрацию в полном размере">' +
