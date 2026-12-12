@@ -2177,10 +2177,50 @@
 		});
 	};
 
+	/*----------------------------------------
+		Floating circular Back-to-Top button
+	----------------------------------------*/
+	const initBackToTop = () => {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'back-to-top-btn';
+		btn.setAttribute('aria-label', 'Наверх страницы');
+		btn.setAttribute('title', 'Наверх');
+		btn.innerHTML =
+			'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+				'<line x1="12" y1="19" x2="12" y2="5"></line>' +
+				'<polyline points="5 12 12 5 19 12"></polyline>' +
+			'</svg>';
+		document.body.appendChild(btn);
+
+		let ticking = false;
+		const update = () => {
+			ticking = false;
+			btn.classList.toggle('is-visible', window.scrollY > 360);
+		};
+		const schedule = () => {
+			if (!ticking) {
+				ticking = true;
+				window.requestAnimationFrame(update);
+			}
+		};
+
+		btn.addEventListener('click', () => {
+			window.scrollTo({
+				top: 0,
+				behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+			});
+		});
+
+		window.addEventListener('scroll', schedule, { passive: true });
+		update();
+	};
+
 	const init = () => {
 		initTheme();
 		initCurrentYear();
 		initGlobalSearch();
+		initBackToTop();
 		initScheduleToday();
 		initScheduleShare();
 		initSlider();

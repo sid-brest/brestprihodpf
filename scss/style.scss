@@ -334,10 +334,13 @@ a {
 	background-size: cover;
 	background-position: center center;
 	background-repeat: no-repeat;
-	padding: 7em 0;
+	padding: 0;
 	position: relative;
 	overflow: hidden;
-	height: 600px;
+	height: 380px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	> .section-bg-img {
 		position: absolute;
 		inset: 0;
@@ -349,11 +352,19 @@ a {
 		pointer-events: none;
 	}
 	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-		&[data-parallax] > .section-bg-img {
-			top: -60px;
-			bottom: auto;
-			height: calc(100% + 120px);
-			will-change: transform;
+		&.section-bg-staff {
+			background-image: url('../img/hero_bg_5.webp');
+			background-attachment: fixed;
+			> .section-bg-img {
+				display: none;
+			}
+		}
+		&.section-bg-schedule {
+			background-image: url('../img/hero_bg_6.webp');
+			background-attachment: fixed;
+			> .section-bg-img {
+				display: none;
+			}
 		}
 	}
 	> .container {
@@ -361,26 +372,22 @@ a {
 		z-index: 2;
 	}
 	.probootstrap-heading {
-		margin-top: 250px;
+		margin-top: 0;
 		.primary-heading {
 			color: $heading-on-photo;
 			text-shadow: $shadow-on-photo;
 		}
 		.secondary-heading {
-			text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
-		}
-		@media screen and (max-width: $screen-sm - 1) {
-			margin-top: 50px;
+			text-shadow: 0 2px 12px rgba(0, 0, 0, .55);
 		}
 	}
 	@media screen and (max-width: $screen-sm - 1) {
-		padding: 3em 0;
-		height: 300px;
+		height: 240px;
 	}
 	&.overlay {
 		&:before {
 			content: "";
-			background: rgba(0, 0, 0, .2);
+			background: linear-gradient(180deg, rgba(16, 14, 12, .38) 0%, rgba(16, 14, 12, .52) 100%);
 			position: absolute;
 			inset: 0;
 			z-index: 1;
@@ -1146,10 +1153,11 @@ html.js .probootstrap-animate {
 	margin: 0 0 20px;
 }
 .contact-list {
-	margin: 0 0 24px;
+	margin: 0;
 	> div {
 		display: flex;
-		padding: 9px 0;
+		align-items: center;
+		padding: 10px 0;
 		border-top: 1px solid rgba(0, 0, 0, .06);
 		&:first-child {
 			padding-top: 0;
@@ -1157,11 +1165,11 @@ html.js .probootstrap-animate {
 		}
 		@media screen and (max-width: $screen-xs) {
 			flex-direction: column;
+			align-items: flex-start;
 		}
 	}
 	dt {
 		flex: 0 0 140px;
-		padding-top: 3px;
 		font-size: 12px;
 		font-weight: 700;
 		letter-spacing: .1em;
@@ -1169,20 +1177,37 @@ html.js .probootstrap-animate {
 		color: $brand-link;
 		@media screen and (max-width: $screen-xs) {
 			flex: none;
-			margin-bottom: 2px;
+			margin-bottom: 4px;
 		}
 	}
 	dd {
 		margin: 0;
 		color: $brand-black;
 		word-break: break-word;
-		a {
+		a:not(.contact-icon-btn) {
 			color: $brand-black;
 			border-bottom: 1px solid rgba($brand-primary, .6);
 			&:hover {
 				color: $brand-link;
 			}
 		}
+		&.contact-inline {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+	}
+}
+.contact-icon-btn {
+	flex: 0 0 auto;
+	width: 34px;
+	height: 34px;
+	text-decoration: none;
+	border-bottom: 1px solid rgba($brand-primary, .55);
+	@media screen and (max-width: $screen-sm - 1) {
+		width: 36px;
+		height: 36px;
 	}
 }
 .contact-actions {

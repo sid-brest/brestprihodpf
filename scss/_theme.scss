@@ -193,7 +193,7 @@ html[data-theme="dark"] {
 	.schedule-info-item dd,
 	.clergy-name,
 	.contact-list dd,
-	.contact-list dd a,
+	.contact-list dd a:not(.contact-icon-btn),
 	.hub-card-body h3,
 	.event-featured-body h2,
 	.event-card-body h3,
@@ -263,6 +263,7 @@ html[data-theme="dark"] {
 	}
 
 	.schedule-action-btn,
+	.back-to-top-btn,
 	.btn-outline-warm,
 	.hub-card-cta,
 	.filter-pill {
@@ -274,6 +275,10 @@ html[data-theme="dark"] {
 			border-color: var(--accent-gold);
 			color: #171615;
 		}
+	}
+
+	.back-to-top-btn {
+		box-shadow: 0 8px 24px rgba(0, 0, 0, .48);
 	}
 
 	.schedule-action-btn.is-copied {
