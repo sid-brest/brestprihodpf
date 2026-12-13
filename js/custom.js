@@ -2444,6 +2444,10 @@
 					'</div>'
 				: '';
 
+			const footerHtml = hasMulti
+				? `<div class="announcements-footer">${pagerHtml}</div>`
+				: '';
+
 			modal = document.createElement('div');
 			modal.className = 'announcements-modal';
 			modal.setAttribute('role', 'dialog');
@@ -2464,10 +2468,7 @@
 					'<div class="announcements-viewport">' +
 						`<div class="announcements-track">${list.map(renderAnnouncementSlide).join('')}</div>` +
 					'</div>' +
-					`<div class="announcements-footer${hasMulti ? ' has-pager' : ''}">` +
-						pagerHtml +
-						'<button type="button" class="btn-outline-warm js-close-announcements">Закрыть</button>' +
-					'</div>' +
+					footerHtml +
 				'</div>';
 			document.body.appendChild(modal);
 
@@ -2479,13 +2480,6 @@
 			dotButtons = Array.from(modal.querySelectorAll('[data-slide-dot]'));
 
 			modal.querySelector('.announcements-close-btn').addEventListener('click', close);
-			modal.querySelector('.js-close-announcements').addEventListener('click', () => {
-				// Clicking explicit "Закрыть" after opening manually or on the last slide marks current slide read
-				if (openedManually || currentIndex === list.length - 1) {
-					markItemRead(list[currentIndex]);
-				}
-				close();
-			});
 			modal.addEventListener('click', (e) => {
 				if (e.target === modal) close();
 			});

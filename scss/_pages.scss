@@ -2621,42 +2621,36 @@ body.modal-open {
 .announcements-footer {
 	display: flex;
 	align-items: center;
-	justify-content: flex-end;
-	gap: 12px;
+	justify-content: center;
 	padding: 12px 20px;
 	border-top: 1px solid rgba(0, 0, 0, .08);
 	background: $brand-white;
-	&.has-pager {
-		justify-content: space-between;
-	}
 	@media screen and (max-width: $screen-sm - 1) {
 		padding: 10px 16px;
-	}
-	.btn-outline-warm {
-		padding: 8px 20px;
-		font-size: 14px;
-		flex: 0 0 auto;
 	}
 }
 
 .announcements-pager {
-	display: inline-flex;
+	width: 100%;
+	display: flex;
 	align-items: center;
-	gap: 10px;
+	justify-content: space-between;
+	gap: 16px;
 }
 
 .announcements-arrow {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 36px;
-	height: 36px;
+	width: 40px;
+	height: 40px;
 	padding: 0;
 	border-radius: 50%;
 	border: 1px solid rgba($brand-primary, .6);
 	background: #fbf8f3;
 	color: $brand-link;
 	cursor: pointer;
+	flex: 0 0 auto;
 	transition: background .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease, transform .15s ease;
 	svg {
 		width: 18px;
