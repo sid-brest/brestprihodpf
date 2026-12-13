@@ -1035,7 +1035,7 @@
 	};
 
 	const isPortraitPath = (src) =>
-		/(?:img_1|petr-fevroniya|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+|-thumb)?\.webp|img\/articles\/(?:iverskaya|nikolaj|pokrov|rozhdestvo|prichastie)\.jpg/i.test(
+		/(?:img_1|petr-fevroniya|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+|-thumb)?\.webp|img\/articles\/(?:rozhdestvo-bogorodicy-cover|vozdvizhenie-freska|spiridon-ikona|gavriil-ikona)\.jpg/i.test(
 			src || ''
 		);
 
