@@ -18,14 +18,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      artifact_name: ${{ steps.artifact_meta.outputs.name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -45,16 +43,11 @@ jobs:
           touch _site/.nojekyll
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Set artifact name
-        id: artifact_meta
-        run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: ${{ steps.artifact_meta.outputs.name }}
           path: _site
 
   deploy:
@@ -66,6 +59,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: ${{ needs.build.outputs.artifact_name }}
+        uses: actions/deploy-pages@v5
