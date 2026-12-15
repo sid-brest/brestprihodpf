@@ -1035,7 +1035,7 @@
 	};
 
 	const isPortraitPath = (src) =>
-		/(?:img_1|petr-fevroniya|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+|-thumb)?\.webp|img\/articles\/(?:rozhdestvo-bogorodicy-cover|vozdvizhenie-freska|spiridon-ikona|gavriil-ikona)\.jpg/i.test(
+		/(?:img_1|petr-fevroniya|spiridon|gavriil|luka|efrosinia|egynsky|ishanhsanfr)(?:-\d+|-thumb)?\.webp|img\/articles\/(?:rozhdestvo-bogorodicy-cover|vozdvizhenie-freska|spiridon-ikona|gavriil-ikona|nektariy-ikona|iverskaya-ikona)\.jpg/i.test(
 			src || ''
 		);
 
@@ -1661,7 +1661,7 @@
 		const isPortraitCover = isPortraitPath(art.cover);
 		const readTime = calcReadTime(art);
 		const sourceHtml = art.source
-			? `<aside class="article-source-box"><strong>Источники:</strong> ${escapeHtml(art.source)}</aside>`
+			? `<aside class="article-source-box"><strong>Источник:</strong> ${escapeHtml(art.source)}</aside>`
 			: '';
 
 		root.innerHTML =
