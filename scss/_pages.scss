@@ -750,6 +750,9 @@ html[data-theme="dark"] .nav-icon-btn {
 		font-size: 21px;
 		line-height: 1.3;
 		color: $brand-dark;
+		&:last-child {
+			margin-bottom: 0;
+		}
 	}
 	p {
 		margin: 0;
