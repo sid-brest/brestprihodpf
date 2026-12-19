@@ -16,7 +16,12 @@ rsync -a --chmod=D755,F644 \
   --include='/css/' --include='/css/style.min.css' \
   --include='/js/'  --include='/js/custom.min.js' \
   --include='/data/' --include='/data/*.js' \
-  --include='/img/' --include='/img/**/' --include='/img/**/*.webp' --include='/img/**/*.jpg' --include='/img/**/*.jpeg' --include='/img/**/*.png' --include='/img/**/*.ico' \
+  --include='/img/' --include='/img/**/' \
+  --include='/img/*.webp' --include='/img/**/*.webp' \
+  --include='/img/*.jpg'  --include='/img/**/*.jpg' \
+  --include='/img/*.jpeg' --include='/img/**/*.jpeg' \
+  --include='/img/*.png'  --include='/img/**/*.png' \
+  --include='/img/*.ico'  --include='/img/**/*.ico' \
   --include='/fonts/' --include='/fonts/open-sans/' --include='/fonts/open-sans/*.woff2' --include='/fonts/open-sans/LICENSE.txt' \
   --include='/fonts/miama-nueva/' --include='/fonts/miama-nueva/*.woff2' --include='/fonts/miama-nueva/LICENSE.txt' \
   --exclude='*' \
@@ -27,5 +32,9 @@ rm -rf "$WEBROOT/schedule" "$WEBROOT/scss" "$WEBROOT/css/vendor" "$WEBROOT/css/d
        "$WEBROOT/fonts/icomoon" "$WEBROOT/fonts/icomoon demo" "$WEBROOT/gulpfile.js" "$WEBROOT/package.json" "$WEBROOT/README.txt" \
        "$WEBROOT/css/vendor.min.css" "$WEBROOT/css/styles-merged.css" "$WEBROOT/css/styles-merged.css.map" "$WEBROOT/css/style.css" \
        "$WEBROOT/js/vendor.min.js" "$WEBROOT/js/scripts.js" "$WEBROOT/js/scripts.min.js" "$WEBROOT/js/custom.js" "$WEBROOT/img/favicon.svg" \
-       "$WEBROOT/fonts/icomoon/icomoon.eot" "$WEBROOT/fonts/icomoon/icomoon.svg" "$WEBROOT/fonts/icomoon/icomoon.ttf" "$WEBROOT/fonts/icomoon/icomoon.woff" \
-       "$WEBROOT/img"/img_square_*.webp
+       "$WEBROOT/fonts/icomoon/icomoon.eot" "$WEBROOT/fonts/icomoon/icomoon.svg" "$WEBROOT/fonts/icomoon/icomoon.ttf" "$WEBROOT/fonts/icomoon/icomoon.woff"
+
+# Remove moved v2 root square images only when v3 section folders exist.
+if [[ -d "$REPO/img/events" || -d "$REPO/img/history" ]]; then
+  rm -f "$WEBROOT/img"/img_square_*.webp
+fi

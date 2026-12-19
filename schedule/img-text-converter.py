@@ -7,9 +7,15 @@ import pytesseract
 from pathlib import Path
 import shutil
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
 import logging
+from urllib.parse import urlsplit
 import docx  # Для работы с DOCX файлами
+from docx.document import Document as DocxDocument
+from docx.oxml.table import CT_Tbl
+from docx.oxml.text.paragraph import CT_P
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 # Определяем операционную систему
 OPERATING_SYSTEM = platform.system()
@@ -92,12 +98,43 @@ def extract_text_from_txt(file_path):
             return ""
 
 
+def _iter_docx_blocks(document):
+    """Yield Paragraph and Table objects in document order."""
+    if not isinstance(document, DocxDocument):
+        return
+    for child in document.element.body.iterchildren():
+        if isinstance(child, CT_P):
+            yield Paragraph(child, document)
+        elif isinstance(child, CT_Tbl):
+            yield Table(child, document)
+
+
 def extract_text_from_docx(file_path):
-    """Извлекает текст из DOCX файла"""
+    """Извлекает текст из абзацев и таблиц DOCX в порядке документа."""
     try:
         doc = docx.Document(file_path)
-        text = "\n".join([paragraph.text for paragraph in doc.paragraphs])
-        return text
+        lines = []
+        for block in _iter_docx_blocks(doc):
+            if isinstance(block, Paragraph):
+                if block.text.strip():
+                    lines.append(block.text)
+            elif isinstance(block, Table):
+                for row in block.rows:
+                    seen_cells = set()
+                    row_parts = []
+                    for cell in row.cells:
+                        cell_id = id(cell._tc)
+                        if cell_id in seen_cells:
+                            continue
+                        seen_cells.add(cell_id)
+                        cell_text = " ".join(
+                            p.text.strip() for p in cell.paragraphs if p.text.strip()
+                        )
+                        if cell_text:
+                            row_parts.append(cell_text)
+                    if row_parts:
+                        lines.append(" ".join(row_parts))
+        return "\n".join(lines)
     except Exception as e:
         logging.error(f"Не удалось прочитать файл {file_path}: {str(e)}")
         return ""
@@ -280,13 +317,17 @@ MONTHS_GENITIVE = {
     "июля": 7, "августа": 8, "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
 }
 MONTH_NAME_BY_NUMBER = {number: name for name, number in MONTHS_GENITIVE.items()}
-TIME_LINE_RE = re.compile(r"^(\d{1,2}:\d{2})\s*[-–—]\s*(.+)$")
-DATE_HEADING_RE = re.compile(r"^(\d{1,2})\s+([а-яё]+)\s*,\s*([а-яё]+)\s*$", re.IGNORECASE)
+WEEKDAY_NAMES = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
+WEEKDAY_NORMALISED = {"среду": "среда", "пятницу": "пятница", "субботу": "суббота"}
+TIME_LINE_RE = re.compile(r"^(\d{1,2}:\d{2})\s*(?:[-–—]\s*)?(.+)$")
+DATE_HEADING_RE = re.compile(r"^(\d{1,2})\s+([а-яё]+)\s*,\s*([а-яё]+)(?:\s*\.)?$", re.IGNORECASE)
+_LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.IGNORECASE)
+_LASTMOD_RE = re.compile(r"<lastmod>[^<]+</lastmod>", re.IGNORECASE)
 
 
-def guess_year(month: int) -> int:
+def guess_year(month: int, today: date | None = None) -> int:
     """Год расписания: текущий, с поправкой на стык декабрь/январь."""
-    today = datetime.now()
+    today = today or datetime.now().date()
     if month == 1 and today.month == 12:
         return today.year + 1
     if month == 12 and today.month == 1:
@@ -294,7 +335,7 @@ def guess_year(month: int) -> int:
     return today.year
 
 
-def parse_day(heading: str, lines: list[str]) -> dict:
+def parse_day(heading: str, lines: list[str], today: date | None = None) -> dict:
     """Разбирает заголовок дня ("7 ноября, суббота") и строки расписания.
 
     Строка со временем ("08:30 - ...") становится записью; строка без времени,
@@ -309,6 +350,19 @@ def parse_day(heading: str, lines: list[str]) -> dict:
     if not month:
         raise ValueError(f"Неизвестный месяц в заголовке: {heading!r}")
     weekday = match.group(3).lower()
+    weekday = WEEKDAY_NORMALISED.get(weekday, weekday)
+    year = guess_year(month, today)
+    try:
+        parsed_date = date(year, month, day)
+    except ValueError:
+        raise ValueError(f"Некорректная дата: {heading!r}") from None
+
+    actual_weekday = WEEKDAY_NAMES[parsed_date.weekday()]
+    if weekday != actual_weekday:
+        logging.warning(
+            "День недели не совпадает с календарём: %d %s %d — это %s, указано %r",
+            day, MONTH_NAME_BY_NUMBER[month], year, actual_weekday, weekday,
+        )
 
     items: list[dict] = []
     for line in lines:
@@ -318,7 +372,7 @@ def parse_day(heading: str, lines: list[str]) -> dict:
             continue
         last = items[-1] if items else None
         if re.match(r"^[а-яё]", line) and last and "time" in last:
-            last["text"] = f"{last['text']} {line}"
+            items[-1] = {**last, "text": f"{last['text']} {line}"}
             continue
         items.append({"note": line})
 
@@ -326,7 +380,7 @@ def parse_day(heading: str, lines: list[str]) -> dict:
         "day": day,
         "month": month,
         "weekday": weekday,
-        "iso": f"{guess_year(month)}-{month:02d}-{day:02d}",
+        "iso": f"{year}-{month:02d}-{day:02d}",
         "items": items,
     }
 
@@ -373,14 +427,31 @@ def render_period(days: list[dict]) -> str:
     return f'      <p class="schedule-period">{html_escape(text)}</p>'
 
 
-def create_schedule_html(text: str) -> str:
+def _iter_h3_sections(text: str):
+    """Yield (heading, body) pairs for each <h3>...</h3> block in linear O(N) time."""
+    pos = 0
+    open_tag, close_tag = "<h3>", "</h3>"
+    sections = []
+    while True:
+        start = text.find(open_tag, pos)
+        if start == -1:
+            break
+        end = text.find(close_tag, start + len(open_tag))
+        if end == -1:
+            break
+        sections.append((start, end + len(close_tag), text[start + len(open_tag) : end]))
+        pos = end + len(close_tag)
+    for idx, (_start, body_start, heading) in enumerate(sections):
+        body_end = sections[idx + 1][0] if idx + 1 < len(sections) else len(text)
+        yield heading, text[body_start:body_end]
+
+
+def create_schedule_html(text: str, today: date | None = None) -> str:
     """Преобразует обработанный текст (<h3>дата</h3> + строки через <br />) в карточки расписания."""
-    parts = re.split(r"<h3>(.*?)</h3>", text)
     days = []
-    for i in range(1, len(parts) - 1, 2):
-        heading = parts[i]
-        lines = [line.strip() for line in re.split(r"<br\s*/?>", parts[i + 1]) if line.strip()]
-        days.append(parse_day(heading, lines))
+    for heading, body in _iter_h3_sections(text):
+        lines = [line.strip() for line in re.split(r"<br\s*/?>", body) if line.strip()]
+        days.append(parse_day(heading, lines, today=today))
     if not days:
         raise ValueError("В тексте не найдено ни одного дня расписания")
 
@@ -466,23 +537,78 @@ def _atomic_write_text(file_path, content):
         raise
 
 
-def update_sitemap_lastmod():
-    """Обновляет дату <lastmod> в sitemap.xml на текущую дату."""
+def _iter_url_block_spans(xml_content: str):
+    """Yield (start, end) spans of <url>...</url> blocks in linear O(N) time."""
+    lower = xml_content.lower()
+    pos = 0
+    close_tag = "</url>"
+    length = len(lower)
+    while pos < length:
+        start = lower.find("<url", pos)
+        if start == -1:
+            break
+        after = start + 4
+        if after < length and lower[after] not in (">", " ", "\t", "\r", "\n"):
+            pos = after
+            continue
+        open_end = lower.find(">", after)
+        if open_end == -1:
+            break
+        close_start = lower.find(close_tag, open_end + 1)
+        if close_start == -1:
+            break
+        end = close_start + len(close_tag)
+        yield start, end
+        pos = end
+
+
+def replace_sitemap_lastmod(xml_content: str, today_iso: str, target_paths=("/", "/index.html")):
+    """Обновляет <lastmod> только у <url> с целевым путём (адаптивно для v2 и v3 sitemap.xml)."""
+    safe_iso = html_escape(today_iso, quote=True)
+    replacement = f"<lastmod>{safe_iso}</lastmod>"
+    normalized = {p if p.startswith("/") else f"/{p}" for p in target_paths}
+
+    spans = list(_iter_url_block_spans(xml_content))
+    matched_any = False
+    pieces = []
+    cursor = 0
+
+    for start, end in spans:
+        pieces.append(xml_content[cursor:start])
+        block = xml_content[start:end]
+        loc_match = _LOC_RE.search(block)
+        loc_path = (urlsplit(loc_match.group(1).strip()).path or "/") if loc_match else None
+        if loc_path in normalized:
+            matched_any = True
+            block, _ = _LASTMOD_RE.subn(lambda _m: replacement, block, count=1)
+        pieces.append(block)
+        cursor = end
+
+    if matched_any:
+        pieces.append(xml_content[cursor:])
+        updated = "".join(pieces)
+        return updated, updated != xml_content
+
+    if len(spans) <= 1 and len(_LASTMOD_RE.findall(xml_content)) == 1:
+        fallback, _ = _LASTMOD_RE.subn(lambda _m: replacement, xml_content, count=1)
+        return fallback, fallback != xml_content
+
+    return xml_content, False
+
+
+def update_sitemap_lastmod(today_iso: str | None = None, target_paths=("/", "/index.html")):
+    """Обновляет дату <lastmod> главной страницы в sitemap.xml на текущую дату."""
     if os.path.islink(SITEMAP_FILE) or not os.path.isfile(SITEMAP_FILE):
-        return
-    today_iso = datetime.now().strftime("%Y-%m-%d")
+        return False
+    today_iso = today_iso or datetime.now().strftime("%Y-%m-%d")
     with open(SITEMAP_FILE, "r", encoding="utf-8") as file:
         xml = file.read()
-    updated, count = re.subn(
-        r"<lastmod>[^<]+</lastmod>",
-        f"<lastmod>{today_iso}</lastmod>",
-        xml,
-        count=1,
-    )
-    if count == 1 and updated != xml:
+    updated, changed = replace_sitemap_lastmod(xml, today_iso, target_paths=target_paths)
+    if changed:
         _atomic_write_text(SITEMAP_FILE, updated)
         logging.info(f"✓ Обновлена дата в sitemap.xml: {today_iso}")
         print(f"✓ Обновлена дата в sitemap.xml: {today_iso}")
+    return changed
 
 
 def check_tesseract():
