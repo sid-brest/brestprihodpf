@@ -2696,7 +2696,6 @@
 		Automatic lightweight winter snowfall (01.12 — 29.02)
 	----------------------------------------*/
 	const initWinterSnow = () => {
-		if (prefersReducedMotion()) return;
 		const month = new Date().getMonth(); // 11 = Dec, 0 = Jan, 1 = Feb (covers 01.12 .. 28/29.02)
 		if (month !== 11 && month !== 0 && month !== 1) return;
 
@@ -2705,17 +2704,17 @@
 		layer.className = 'winter-snow';
 		layer.setAttribute('aria-hidden', 'true');
 
-		const count = window.innerWidth < 768 ? 20 : 34;
+		const count = window.innerWidth < 768 ? 22 : 38;
 		const frag = document.createDocumentFragment();
 		for (let i = 0; i < count; i++) {
 			const flake = document.createElement('span');
 			flake.className = 'winter-flake';
-			const size = (3 + Math.random() * 3.5).toFixed(1);
+			const size = (4 + Math.random() * 3.5).toFixed(1);
 			const duration = (9 + Math.random() * 9).toFixed(1);
 			const delay = (-Math.random() * 18).toFixed(1);
 			const left = (Math.random() * 100).toFixed(2);
-			const drift = ((Math.random() - 0.5) * 56).toFixed(0);
-			const opacity = (0.45 + Math.random() * 0.45).toFixed(2);
+			const drift = ((Math.random() - 0.5) * 60).toFixed(0);
+			const opacity = (0.6 + Math.random() * 0.35).toFixed(2);
 			flake.style.cssText =
 				`left:${left}%;width:${size}px;height:${size}px;` +
 				`opacity:${opacity};--drift:${drift}px;` +
