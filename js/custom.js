@@ -881,13 +881,24 @@
 
 			if (item.type === 'video') {
 				const wrap = document.createElement('div');
-				wrap.className = 'media-modal-video-wrap';
+				wrap.className = item.portrait
+					? 'media-modal-video-wrap is-portrait-video'
+					: 'media-modal-video-wrap';
 				const ytId = extractYouTubeId(item.youtube);
 				if (ytId) {
 					const iframe = document.createElement('iframe');
 					iframe.src =
 						`https://www.youtube-nocookie.com/embed/${ytId}` +
 						'?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3';
+					iframe.title = item.title || 'Видеоплеер';
+					iframe.allow =
+						'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+					iframe.allowFullscreen = true;
+					iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+					wrap.appendChild(iframe);
+				} else if (item.embedUrl) {
+					const iframe = document.createElement('iframe');
+					iframe.src = item.embedUrl;
 					iframe.title = item.title || 'Видеоплеер';
 					iframe.allow =
 						'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
@@ -1367,7 +1378,9 @@
 			type: 'video',
 			demo: Boolean(v.demo),
 			youtube: v.youtube,
+			embedUrl: v.embedUrl,
 			videoSrc: v.videoSrc,
+			portrait: Boolean(v.portrait),
 			poster: v.poster || ev.image,
 			title: v.title,
 			caption: v.caption || ''

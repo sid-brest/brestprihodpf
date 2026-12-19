@@ -2058,6 +2058,12 @@ mark.page-search-hit.is-current {
 		height: 100%;
 		border: 0;
 	}
+	&.is-portrait-video {
+		width: auto;
+		height: min(76vh, 720px);
+		max-width: 92vw;
+		aspect-ratio: 9 / 16;
+	}
 }
 
 // Interactive placeholder video player (shown while parish YouTube videos are hidden)

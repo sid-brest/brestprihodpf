@@ -1,123 +1,83 @@
 /*
  * Галерея прихода — фото и видеоматериалы для gallery.html.
  *
- * Как добавить фото:
- *   {
- *     id: 'unique-id',
- *     type: 'photo',
- *     album: 'Храм и святыни', // или 'Приходская жизнь', 'Богослужения', 'История'
- *     title: 'Название фотографии',
- *     date: '2026',
- *     src: 'img/gallery/my-photo.webp',
- *     thumb: 'img/gallery/my-photo-thumb.webp', // необязательно, иначе используется src
- *     caption: 'Подробная подпись в модальном окне'
- *   }
- *
- * Как добавить видео с YouTube (открывается строго в модальном окне на сайте!):
- *   {
- *     id: 'video-unique-id',
- *     type: 'video',
- *     album: 'Богослужения',
- *     title: 'Название видео',
- *     date: '2026',
- *     youtube: 'https://www.youtube.com/watch?v=XXXXXXXXXXX', // подходит любая ссылка YouTube или ID
- *     poster: 'img/gallery/video-poster.webp', // обложка (если не указать — подгрузится превью YouTube)
- *     duration: '04:15',
- *     caption: 'Краткое описание видеоролика'
- *   }
+ * Как добавить новое фото или видео:
+ *   1. Скопируйте нужный закомментированный шаблон ниже в начало массива PARISH_GALLERY.
+ *   2. Задайте уникальный id (латиницей, без пробелов) и дату isoDate ('ГГГГ-ММ-ДД' для сортировки).
+ *   3. Для фото укажите src и thumb (миниатюра для карточки).
+ *   4. Для видео поддерживаются:
+ *      - youtube: ссылка на YouTube (открывается в модальном окне прямо на сайте);
+ *      - embedUrl: прямая ссылка на встраиваемый плеер (например, Яндекс Видео);
+ *      - videoSrc: локальный видеофайл (MP4 / WebM).
+ *      Для вертикальных роликов добавьте portrait: true.
  */
 window.PARISH_GALLERY = [
+  /* ==========================================================================
+   * ШАБЛОНЫ ДЛЯ ГАЛЕРЕИ НА БУДУЩЕЕ (фото, видео с YouTube, iframe и локальное видео)
+   * Раскомментируйте нужный объект, заполните поля и добавьте в массив.
+   * ==========================================================================
+  // 1. Шаблон фотографии:
   {
-    id: 'video-pasha-2025',
-    type: 'video',
-    album: 'Богослужения',
-    title: 'Пасха 2025',
-    isoDate: '2025-04-20',
-    date: '20 апреля 2025',
+    id: 'photo-unique-id',
+    type: 'photo',
+    album: 'Храм и святыни', // или 'Богослужения', 'Приходская жизнь', 'История'
+    title: 'Название фотографии',
+    isoDate: '2027-01-08',
+    date: '8 января 2027',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    youtube: 'https://youtu.be/itvK-IQZe9c',
-    caption: 'Празднование Светлого Христова Воскресения в нашем приходе (2025 год).'
+    src: 'img/gallery/my-photo.webp',
+    thumb: 'img/gallery/my-photo-thumb.webp', // необязательно, иначе используется src
+    caption: 'Подробная подпись в модальном окне'
   },
+  // 2. Шаблон видео с YouTube (открывается во встроенном окне прямо на сайте):
   {
-    id: 'video-stih-den-materi-2025',
+    id: 'video-youtube-unique-id',
+    type: 'video',
+    album: 'Богослужения', // или 'Приходская жизнь', 'Храм и святыни'
+    title: 'Название видеосюжета с YouTube',
+    isoDate: '2027-01-08',
+    date: '8 января 2027',
+    views: 0,
+    uniqueViews: 0,
+    recentViews: 0,
+    youtube: 'https://youtu.be/XXXXXXXXXXX', // подходит любая ссылка YouTube (watch, youtu.be, shorts) или ID
+    // poster: 'img/gallery/video-poster.webp', // необязательно: если не указать, подгрузится превью YouTube
+    caption: 'Краткое описание видеоролика'
+  },
+  // 3. Шаблон встраиваемого видео (например, плеер Яндекс Карт / Яндекс Видео):
+  {
+    id: 'video-embed-unique-id',
+    type: 'video',
+    album: 'Храм и святыни',
+    title: 'Название встраиваемого видео',
+    isoDate: '2027-01-08',
+    date: '8 января 2027',
+    views: 0,
+    uniqueViews: 0,
+    recentViews: 0,
+    embedUrl: 'https://runtime.strm.yandex.ru/player/video/XXXXXXXXXXXX',
+    poster: 'img/gallery/video-poster.jpg',
+    portrait: false, // укажите true для вертикального видео (9:16)
+    caption: 'Краткое описание видеоролика'
+  },
+  // 4. Шаблон локального видеофайла (MP4 / WebM):
+  {
+    id: 'video-local-unique-id',
     type: 'video',
     album: 'Приходская жизнь',
-    title: 'Стихотворение ко Дню матери 2025',
-    isoDate: '2025-10-14',
-    date: '14 октября 2025',
+    title: 'Название локального видеосюжета',
+    isoDate: '2027-01-08',
+    date: '8 января 2027',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    youtube: 'https://youtu.be/xBIK8cCLksM',
-    caption: 'Поздравление мамам от воспитанников прихода ко Дню матери и празднику Покрова (2025 год).'
+    videoSrc: 'video/my-video.mp4',
+    poster: 'img/gallery/video-poster.webp',
+    caption: 'Краткое описание видеоролика'
   },
-  {
-    id: 'video-pokrov-den-materi-2024',
-    type: 'video',
-    album: 'Богослужения',
-    title: 'Покров Пресвятой Богородицы, День матери, 2024',
-    isoDate: '2024-10-14',
-    date: '14 октября 2024',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    youtube: 'https://youtu.be/D1aDXr1NHFo',
-    caption: 'Празднование Покрова Пресвятой Богородицы и Дня матери в приходе в 2024 году.'
-  },
-  {
-    id: 'video-stih-den-materi-2024',
-    type: 'video',
-    album: 'Приходская жизнь',
-    title: 'Стихотворение ко Дню матери 2024',
-    isoDate: '2024-10-14',
-    date: '14 октября 2024',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    youtube: 'https://youtu.be/d0_gDWDlqcY',
-    caption: 'Трогательное поздравление мамам ко Дню матери (2024 год).'
-  },
-  {
-    id: 'video-sportlandiya',
-    type: 'video',
-    album: 'Приходская жизнь',
-    title: 'Спортландия среди воспитанников воскресных школ',
-    isoDate: '2024-06-01',
-    date: 'июнь 2024',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    youtube: 'https://youtu.be/ZyFFhU070PM',
-    caption: 'Спортивный праздник и весёлые состязания среди воспитанников воскресных школ.'
-  },
-  {
-    id: 'video-pasha-2024-sem-slov',
-    type: 'video',
-    album: 'Богослужения',
-    title: 'Пасха 2024. Семь слов',
-    isoDate: '2024-05-05',
-    date: '5 мая 2024',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    youtube: 'https://youtu.be/A0mmZMxlgss',
-    caption: 'Пасхальный видеосюжет «Семь слов» (2024 год).'
-  },
-  {
-    id: 'video-pokrov-den-materi-2023',
-    type: 'video',
-    album: 'Богослужения',
-    title: 'Покров, День матери 2023',
-    isoDate: '2023-10-14',
-    date: '14 октября 2023',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    youtube: 'https://youtu.be/LQfkZDweZYY',
-    caption: 'Праздник Покрова Пресвятой Богородицы и Дня матери в приходе (2023 год).'
-  },
+  ========================================================================== */
   {
     id: 'photo-hram-exterior',
     type: 'photo',
@@ -136,7 +96,7 @@ window.PARISH_GALLERY = [
     id: 'photo-hram-view-2',
     type: 'photo',
     album: 'Храм и святыни',
-    title: 'Храм Иверской иконы Божией Матери — общий вид',
+    title: 'Внутреннее убранство и иконостас храма',
     isoDate: '2026-08-22',
     date: '22 августа 2026',
     views: 0,
@@ -144,7 +104,7 @@ window.PARISH_GALLERY = [
     recentViews: 0,
     src: 'img/gallery/hram-2.webp',
     thumb: 'img/gallery/hram-2-thumb.webp',
-    caption: 'Освящён архиепископом Брестским и Кобринским Иоанном 7 декабря 2017 года.'
+    caption: 'Иконостас и праздничное убранство храма в честь Иверской иконы Божией Матери.'
   },
   {
     id: 'photo-hram-view-3',
@@ -161,171 +121,130 @@ window.PARISH_GALLERY = [
     caption: 'Храм открыт для молитвы в богослужебные и будние дни.'
   },
   {
-    id: 'photo-icon-pf',
+    id: 'photo-hram-kupola',
     type: 'photo',
     album: 'Храм и святыни',
-    title: 'Икона святых благоверных князя Петра и княгини Февронии',
-    isoDate: '2026-07-08',
-    date: '8 июля 2026',
+    title: 'Боковой вход и золотые купола храма',
+    isoDate: '2025-03-15',
+    date: 'март 2025',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/ikona-petr-fevroniya.webp',
-    thumb: 'img/gallery/ikona-petr-fevroniya-thumb.webp',
-    caption: 'Покровители семьи, любви и верности. С июля 2014 года в приходе пребывает ковчег с частицами их святых мощей.'
+    src: 'img/gallery/hram-kupola.jpg',
+    thumb: 'img/gallery/hram-kupola-thumb.jpg',
+    caption: 'Солнечный вид на боковой вход, арочные окна и золотые купола храма.'
   },
   {
-    id: 'photo-iverskaya-feast',
-    type: 'photo',
-    album: 'Богослужения',
-    title: 'Престольный праздник Иверской иконы Божией Матери',
-    isoDate: '2020-10-26',
-    date: '26 октября 2020',
+    id: 'video-hram-zima',
+    type: 'video',
+    album: 'Храм и святыни',
+    title: 'Храм Иверской иконы Божией Матери зимой',
+    isoDate: '2025-01-18',
+    date: 'январь 2025',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/iverskaya-prazdnik.webp',
-    thumb: 'img/gallery/iverskaya-prazdnik-thumb.webp',
-    caption: 'Праздничное богослужение перед списком Иверской иконы Божией Матери со Святой Горы Афон.'
+    embedUrl: 'https://runtime.strm.yandex.ru/player/video/vplvqch55hi3chrt6obb',
+    poster: 'img/gallery/hram-video-zima-poster.jpg',
+    portrait: true,
+    caption: 'Видеозарисовка заснеженного храма Иверской иконы Божией Матери в зимний день.'
   },
   {
-    id: 'photo-verbnoe',
+    id: 'photo-hram-zima-kolokolnya',
     type: 'photo',
-    album: 'Богослужения',
-    title: 'Вербное воскресенье',
-    isoDate: '2022-04-17',
-    date: '17 апреля 2022',
+    album: 'Храм и святыни',
+    title: 'Колокольня и вход в храм зимой',
+    isoDate: '2023-12-15',
+    date: 'декабрь 2023',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/verbnoe.webp',
-    thumb: 'img/gallery/verbnoe-thumb.webp',
-    caption: 'Вход Господень в Иерусалим — освящение вербы в нашем приходе.'
+    src: 'img/gallery/hram-zima.jpg',
+    thumb: 'img/gallery/hram-zima-thumb.jpg',
+    caption: 'Храм в честь Иверской иконы Божией Матери и колокольня в зимнем снегопаде.'
   },
   {
-    id: 'photo-mironosicy',
+    id: 'photo-hram-zima-vhod',
     type: 'photo',
-    album: 'Богослужения',
-    title: 'День святых жён-мироносиц',
-    isoDate: '2022-05-08',
-    date: '8 мая 2022',
+    album: 'Храм и святыни',
+    title: 'Главный вход и колокольня храма зимой',
+    isoDate: '2023-12-10',
+    date: 'декабрь 2023',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/mironosicy.webp',
-    thumb: 'img/gallery/mironosicy-thumb.webp',
-    caption: 'Пасхальная радость и поздравление прихожанок после Литургии.'
+    src: 'img/gallery/hram-zima-vhod.jpg',
+    thumb: 'img/gallery/hram-zima-vhod-thumb.jpg',
+    caption: 'Главный вход в храм и золотой шпиль колокольни в зимний день.'
   },
   {
-    id: 'photo-beseda-2026',
+    id: 'photo-hram-vecher',
     type: 'photo',
-    album: 'Приходская жизнь',
-    title: 'Беседа с детьми «Я и моя семья без сквернословия»',
-    isoDate: '2026-10-18',
-    date: '18 октября 2026',
+    album: 'Храм и святыни',
+    title: 'Храм в вечерней подсветке',
+    isoDate: '2022-12-15',
+    date: 'декабрь 2022',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/beseda-2026.webp',
-    thumb: 'img/gallery/beseda-2026-thumb.webp',
-    caption: 'Духовно-нравственная встреча с воспитанниками и родителями.'
+    src: 'img/gallery/hram-vecher.jpg',
+    thumb: 'img/gallery/hram-vecher-thumb.jpg',
+    caption: 'Вечерняя архитектурная подсветка храма в честь Иверской иконы Божией Матери.'
   },
   {
-    id: 'photo-rozhdestvo-2023',
+    id: 'photo-hram-osen',
     type: 'photo',
-    album: 'Приходская жизнь',
-    title: 'Рождественский утренник воскресной школы',
-    isoDate: '2023-01-08',
-    date: '8 января 2023',
+    album: 'Храм и святыни',
+    title: 'Храм Иверской иконы Божией Матери осенью',
+    isoDate: '2022-10-20',
+    date: 'октябрь 2022',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/rozhdestvo-2023.webp',
-    thumb: 'img/gallery/rozhdestvo-2023-thumb.webp',
-    caption: 'Праздничное выступление воспитанников воскресной школы.'
+    src: 'img/gallery/hram-osen.jpg',
+    thumb: 'img/gallery/hram-osen-thumb.jpg',
+    caption: 'Храм в ясный осенний день в окружении золотой листвы.'
   },
   {
-    id: 'photo-palomnichestvo',
+    id: 'photo-hram-zima-fasad',
     type: 'photo',
-    album: 'Приходская жизнь',
-    title: 'Паломническая поездка к святыням Минска',
-    isoDate: '2022-09-24',
-    date: '24 сентября 2022',
+    album: 'Храм и святыни',
+    title: 'Фасад храма в зимнем убранстве',
+    isoDate: '2022-10-18',
+    date: 'октябрь 2022',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/palomnichestvo.webp',
-    thumb: 'img/gallery/palomnichestvo-thumb.webp',
-    caption: 'Прихожане в паломничестве по святым местам Беларуси.'
+    src: 'img/gallery/hram-zima-fasad.jpg',
+    thumb: 'img/gallery/hram-zima-fasad-thumb.jpg',
+    caption: 'Вид на боковой фасад и золотые купола храма на фоне зимнего неба.'
   },
   {
-    id: 'photo-voskresnaya-shkola',
+    id: 'photo-hram-iverskaya',
     type: 'photo',
-    album: 'Приходская жизнь',
-    title: 'Воскресная школа прихода',
-    isoDate: '2022-09-04',
-    date: '4 сентября 2022',
+    album: 'Храм и святыни',
+    title: 'Иверская икона Божией Матери в храме',
+    isoDate: '2022-10-15',
+    date: 'октябрь 2022',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/voskresnaya-shkola.webp',
-    thumb: 'img/gallery/voskresnaya-shkola-thumb.webp',
-    caption: 'Занятия и совместные мероприятия детей прихода.'
+    src: 'img/gallery/hram-iverskaya.jpg',
+    thumb: 'img/gallery/hram-iverskaya-thumb.jpg',
+    caption: 'Чтимый список Иверской иконы Божией Матери со Святой Горы Афон в цветочном убранстве.'
   },
   {
-    id: 'photo-sestrichestvo',
+    id: 'photo-hram-petr-fevroniya',
     type: 'photo',
-    album: 'Приходская жизнь',
-    title: 'Приходское сестричество',
-    isoDate: '2022-05-15',
-    date: '15 мая 2022',
+    album: 'Храм и святыни',
+    title: 'Икона святых благоверных Петра и Февронии в храме',
+    isoDate: '2022-10-14',
+    date: 'октябрь 2022',
     views: 0,
     uniqueViews: 0,
     recentViews: 0,
-    src: 'img/gallery/sestrichestvo.webp',
-    thumb: 'img/gallery/sestrichestvo-thumb.webp',
-    caption: 'Сёстры милосердия прихода храма святых Петра и Февронии.'
-  },
-  {
-    id: 'photo-history-zakladka',
-    type: 'photo',
-    album: 'История',
-    title: 'Закладка храма Иверской иконы Божией Матери',
-    isoDate: '2013-05-15',
-    date: 'май 2013',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    src: 'img/gallery/history-zakladka.webp',
-    thumb: 'img/gallery/history-zakladka-thumb.webp',
-    caption: 'Начало строительства первого малого храма прихода в микрорайоне Южный.'
-  },
-  {
-    id: 'photo-history-palatka',
-    type: 'photo',
-    album: 'История',
-    title: 'Первые богослужения во временном храме-палатке',
-    isoDate: '2014-06-10',
-    date: '2013–2016',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    src: 'img/gallery/history-palatka.webp',
-    thumb: 'img/gallery/history-palatka-thumb.webp',
-    caption: 'Три года прихожане собирались на молитву во временном храме-палатке.'
-  },
-  {
-    id: 'photo-history-stroitelstvo',
-    type: 'photo',
-    album: 'История',
-    title: 'Возведение стен храма',
-    isoDate: '2015-09-20',
-    date: '2015–2016',
-    views: 0,
-    uniqueViews: 0,
-    recentViews: 0,
-    src: 'img/gallery/history-stroitelstvo.webp',
-    thumb: 'img/gallery/history-stroitelstvo-thumb.webp',
-    caption: 'Строительство храма в честь Иверской иконы Божией Матери велось всем миром.'
+    src: 'img/gallery/hram-petr-fevroniya.jpg',
+    thumb: 'img/gallery/hram-petr-fevroniya-thumb.jpg',
+    caption: 'Храмовый образ покровителей семьи, любви и верности в праздничном цветочном убранстве.'
   }
 ];
