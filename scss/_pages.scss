@@ -2774,6 +2774,53 @@ body.modal-open .back-to-top-btn {
 	pointer-events: none;
 }
 
+// ==========================================================================
+// Automatic lightweight winter snowfall (01.12 — 29.02, pure CSS transform)
+// ==========================================================================
+.winter-snow {
+	position: fixed;
+	inset: 0;
+	z-index: 1060;
+	overflow: hidden;
+	pointer-events: none;
+	contain: strict;
+}
+
+.winter-flake {
+	position: absolute;
+	top: -12px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .92);
+	box-shadow: 0 0 3px rgba(100, 138, 178, .55);
+	will-change: transform;
+	animation-name: winter-snow-fall;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+}
+
+html[data-theme="dark"] .winter-flake {
+	background: rgba(242, 248, 255, .88);
+	box-shadow: 0 0 4px rgba(255, 255, 255, .35);
+}
+
+@keyframes winter-snow-fall {
+	0% {
+		transform: translate3d(0, -10px, 0);
+	}
+	50% {
+		transform: translate3d(var(--drift, 18px), 52vh, 0);
+	}
+	100% {
+		transform: translate3d(0, 105vh, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce), print {
+	.winter-snow {
+		display: none;
+	}
+}
+
 @media screen and (max-width: $screen-sm - 1) {
 	body.has-search-jump .back-to-top-btn {
 		bottom: 70px;
