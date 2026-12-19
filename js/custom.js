@@ -1087,7 +1087,7 @@
 						`<span class="event-date">${escapeHtml(ev.date)}</span>` +
 					'</div>' +
 					`<h3><a href="${href}">${escapeHtml(ev.title)}</a></h3>` +
-					`<p class="event-excerpt">${escapeHtml(ev.excerpt)}</p>` +
+					(ev.excerpt ? `<p class="event-excerpt">${escapeHtml(ev.excerpt)}</p>` : '') +
 					ViewStats.renderCardStats(stats) +
 					`<a class="btn-outline-warm" href="${href}">Подробнее ${SVG.arrowRight}</a>` +
 				'</div>' +
@@ -1207,7 +1207,7 @@
 								`<span class="event-date">${escapeHtml(featured.date)}</span>` +
 							'</div>' +
 							`<h2><a href="${href}">${escapeHtml(featured.title)}</a></h2>` +
-							`<p class="event-excerpt">${escapeHtml(featured.excerpt)}</p>` +
+							(featured.excerpt ? `<p class="event-excerpt">${escapeHtml(featured.excerpt)}</p>` : '') +
 							ViewStats.renderCardStats(fStats) +
 							`<a class="btn btn-primary btn-lg" href="${href}">Подробнее</a>` +
 						'</div>' +
@@ -1262,7 +1262,7 @@
 		const isSingleVideoCover = !hasCustomPhotos && videos.length === 1;
 		const paragraphs = Array.isArray(ev.description) && ev.description.length
 			? ev.description
-			: [ev.excerpt];
+			: (ev.excerpt ? [ev.excerpt] : []);
 
 		const quoteHtml = ev.quote
 			? `<blockquote class="detail-quote"><p>${escapeHtml(ev.quote.text)}</p>` +
@@ -1339,6 +1339,13 @@
 				'</section>'
 			: '';
 
+		const proseHtml = (paragraphs.length || quoteHtml)
+			? '<div class="detail-prose">' +
+					paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('') +
+					quoteHtml +
+				'</div>'
+			: '';
+
 		root.innerHTML =
 			'<article class="detail-card">' +
 				'<header class="detail-header">' +
@@ -1349,14 +1356,11 @@
 						renderPageShareHtml('Скопировать ссылку на событие', 'Поделиться событием') +
 					'</div>' +
 					`<h1>${escapeHtml(ev.title)}</h1>` +
-					`<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` +
+					(ev.excerpt ? `<p class="detail-lead">${escapeHtml(ev.excerpt)}</p>` : '') +
 					ViewStats.renderDetailStats(stats) +
 				'</header>' +
 				coverHtml +
-				'<div class="detail-prose">' +
-					paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('') +
-					quoteHtml +
-				'</div>' +
+				proseHtml +
 				photosBlockHtml +
 				videosBlockHtml +
 				'<div class="detail-footer-nav">' +
@@ -2089,7 +2093,9 @@
 					index.push({
 						title: ev.title,
 						url: `event.html?id=${encodeURIComponent(ev.id)}`,
-						text: `${ev.date}. ${ev.excerpt} ${(ev.description || []).join(' ')} ${ev.quote ? ev.quote.text : ''}`
+						text: [ev.date, ev.excerpt, ...(ev.description || []), ev.quote ? ev.quote.text : '']
+							.filter(Boolean)
+							.join(' ')
 					});
 				}
 			}
